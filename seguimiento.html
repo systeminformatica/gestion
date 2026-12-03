@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento de tu equipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1116);--pn:light-dark(#fff,#171a21);--ln:light-dark(#e1e4ea,#2a2f3a);--ink:light-dark(#151820,#e8ebf0);--mu:light-dark(#5b6372,#9aa3b2);--ac:#2f6bff;--ac2:light-dark(#e8efff,#1b2747);--ok:#0f9a64;--al:#f0472a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:20px;overflow:hidden;box-shadow:0 4px 18px rgb(0 0 0/.06)}
+header{background:var(--ac);color:#fff;padding:22px}header .t{display:flex;gap:10px;align-items:center;font-size:14px;opacity:.95}
+header img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#fff}
+h1{font-size:26px;line-height:1.15;margin:6px 0}section{padding:18px 22px;border-top:1px solid var(--ln)}
+.pill{display:inline-block;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:800;color:#fff}
+.flow{display:grid;gap:9px;margin-top:12px}.flow div{display:flex;gap:10px;align-items:center;color:var(--mu);font-size:15px}
+.flow b{width:22px;height:22px;border-radius:50%;border:2px solid var(--ln);flex:none}.flow .ok{color:var(--ink)}.flow .ok b{background:var(--ok);border-color:var(--ok)}
+.flow .now{color:var(--ink);font-weight:800}.flow .now b{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--ac2)}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:7px 0;border-bottom:1px solid var(--ln)}td.r{text-align:right;white-space:nowrap}tr:last-child td{border:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--pn);font:700 16px Manrope,sans-serif;color:var(--ink);text-decoration:none;cursor:pointer;flex:1}
+.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}.btn.d{color:var(--al)}.row{display:flex;gap:10px;margin-top:14px}
+.mu{color:var(--mu);font-size:14px}.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ph img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}
+.lg{border-left:2px solid var(--ok);padding-left:12px;margin-top:10px}.empty{text-align:center;padding:40px 10px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"><div class="empty">Cargando el estado de tu equipo…</div></main>
+  <script>window.SG_CLOUD={url:"https://iowqbtpqlbytoabbohnh.supabase.co",key:"sb_publishable_KtA65R8o7yYHa4rhfMBizw_N6dCrJ05"}</script>
+<script>
+{
+const C=window.SG_CLOUD,tok=(new URLSearchParams(location.search).get('o')||'').trim().toUpperCase(),A=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(+n||0).toLocaleString('es-AR');
+const fd=s=>{if(!s)return '';const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+y};
+const wa=(t,x)=>'https://wa.me/'+String(t||'').replace(/\D/g,'')+'?text='+encodeURIComponent(x||'');
+const rpc=(f,b)=>fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||('Error '+r.status));return j});
+function draw(o){const ix=o.flujo.indexOf(o.estado),esperando=o.estado=='Esperando aprobación'&&!o.respuesta&&o.items.length;
+ A.innerHTML=`<div class="card"><header><div class="t">${o.logo?`<img src="${esc(o.logo)}" alt="">`:''}${esc(o.taller)}</div><h1>${esc(o.equipo)}</h1><div>Orden N° ${esc(o.cod)} · ${esc(o.cliente)}</div></header>
+ <section><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Estado actual</b><span class="pill" style="background:${esc(o.color)}">${esc(o.estado)}</span></div>
+ ${o.estado=='Cancelado'?'':`<div class="flow">${o.flujo.map((s,i)=>`<div class="${i<ix?'ok':i==ix?'now':''}"><b></b>${esc(s)}</div>`).join('')}</div>`}
+ ${o.estado=='Entregado'?`<p class="mu" style="margin-bottom:0">Entregado el ${fd(o.entregado)}.${o.garantia?' Garantía válida hasta el <b>'+fd(o.garantia)+'</b>.':''}</p>`:o.prometida&&o.estado!='Cancelado'?`<p class="mu" style="margin-bottom:0">Entrega estimada: <b>${fd(o.prometida)}</b></p>`:''}</section>
+ ${o.diag?`<section><b>Diagnóstico del técnico</b><p style="margin:6px 0 0">${esc(o.diag)}</p></section>`:''}
+ ${o.fotos&&o.fotos.length?`<section><b>Fotos</b><div class="ph">${o.fotos.map((f,i)=>`<img src="${esc(f)}" alt="Foto ${i+1} del equipo">`).join('')}</div></section>`:''}
+ ${o.items.length?`<section><b>Presupuesto</b><table><tbody>${o.items.map(i=>`<tr><td>${esc(i.d)}${i.c>1?' x'+i.c:''}</td><td class="r">${money(i.p*i.c)}</td></tr>`).join('')}${o.imp?`<tr><td>Impuestos</td><td class="r">${money(o.imp)}</td></tr>`:''}<tr><td><b>Total</b></td><td class="r"><b>${money(o.total)}</b></td></tr>${o.adelanto?`<tr><td>Pagaste</td><td class="r">${money(o.adelanto)}</td></tr><tr><td><b>Saldo</b></td><td class="r"><b>${money(o.saldo)}</b></td></tr>`:''}</tbody></table>
+  ${esperando?`<div class="row"><button class="btn g" id="ok">Aprobar presupuesto</button><button class="btn d" id="no">Rechazar</button></div><p class="mu" style="margin-bottom:0">Al aprobar, el taller empieza con la reparación.</p>`:o.respuesta?`<p class="mu">Presupuesto <b>${esc(o.respuesta.toLowerCase())}</b>. ¡Gracias por responder!</p>`:o.aprob?`<p class="mu">Presupuesto ${esc(o.aprob.toLowerCase())}.</p>`:''}
+  ${o.alias&&o.saldo>0?`<p class="mu">Podés pagar por transferencia al alias <b>${esc(o.alias)}</b>.</p>`:''}</section>`:''}
+ ${o.novedades&&o.novedades.length?`<section><b>Novedades</b>${o.novedades.map(l=>`<div class="lg"><div class="mu">${esc(l.f)}</div><div>${esc(l.t)}</div></div>`).join('')}</section>`:''}
+ <section><a class="btn g" target="_blank" rel="noopener" href="${wa(o.tel,'Hola, consulto por mi orden '+o.cod+' ('+o.equipo+').')}">Consultar por WhatsApp al taller</a><p class="mu" style="text-align:center;margin-bottom:0">${esc(o.tel)}</p></section></div>
+ <p class="mu" style="text-align:center">Actualizado en tiempo real · <a href="" style="color:inherit">Recargar</a></p>`;
+ const r=async ap=>{if(!confirm(ap?'¿Confirmás que aprobás el presupuesto de '+money(o.total)+'?':'¿Confirmás que rechazás el presupuesto?'))return;try{await rpc('portal_responder',{p_token:tok,p_aprueba:ap});load()}catch(e){alert(e.message)}};
+ const b1=document.getElementById('ok'),b2=document.getElementById('no');if(b1)b1.onclick=()=>r(true);if(b2)b2.onclick=()=>r(false)}
+async function load(){if(!tok){A.innerHTML='<div class="card empty"><h1>Seguimiento de reparación</h1><p class="mu">Escaneá el código QR de tu comprobante para ver el estado de tu equipo.</p></div>';return}
+ try{const o=await rpc('portal_ver',{p_token:tok});if(!o){A.innerHTML='<div class="card empty"><h1>No encontramos esa orden</h1><p class="mu">Revisá que el link esté completo o consultá al taller.</p></div>';return}document.title=o.equipo+' · '+o.taller;draw(o)}
+ catch(e){A.innerHTML='<div class="card empty"><h1>No pudimos cargar tu orden</h1><p class="mu">Revisá tu conexión a internet y probá de nuevo.</p><p><a class="btn" href="">Reintentar</a></p></div>'}}
+load();setInterval(()=>{if(!document.hidden&&!document.getElementById('ok'))load()},60000);
+}
+</script>
+</body>
+</html>
