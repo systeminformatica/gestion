@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedí tu turno</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1116);--pn:light-dark(#fff,#171a21);--ln:light-dark(#e1e4ea,#2a2f3a);--ink:light-dark(#151820,#e8ebf0);--mu:light-dark(#5b6372,#9aa3b2);--ac:#2f6bff;--ac2:light-dark(#e8efff,#1b2747);--ok:#0f9a64;--al:#f0472a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:20px;overflow:hidden;box-shadow:0 4px 18px rgb(0 0 0/.06)}
+header{background:var(--ac);color:#fff;padding:22px}header .t{display:flex;gap:10px;align-items:center;font-size:14px;opacity:.95}
+header img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#fff}
+h1{font-size:26px;line-height:1.15;margin:6px 0 0}section{padding:18px 22px;border-top:1px solid var(--ln)}
+h2{font-size:16px;margin:0 0 10px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.day{flex:none;width:68px;border:1px solid var(--ln);background:var(--pn);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit;scroll-snap-align:start}
+.day small{display:block;color:var(--mu);font-size:12px;font-weight:700}.day b{font-size:20px;display:block}.day.on{background:var(--ac);border-color:var(--ac);color:#fff}.day.on small{color:#fff}
+.day:disabled{opacity:.4;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.slot{border:1px solid var(--ln);background:var(--pn);border-radius:10px;min-height:42px;font:700 15px Manrope,sans-serif;color:inherit;cursor:pointer}
+.slot.on{background:var(--ac);border-color:var(--ac);color:#fff}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ac)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;width:100%;border-radius:12px;border:1px solid var(--ln);background:var(--pn);font:800 17px Manrope,sans-serif;color:var(--ink);text-decoration:none;cursor:pointer;margin-top:16px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}.btn:disabled{opacity:.55;cursor:default}
+.mu{color:var(--mu);font-size:14px}.err{color:var(--al);font-weight:700;font-size:14px;margin-top:10px}.empty{text-align:center;padding:40px 10px}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:34px;margin:6px auto 10px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"><div class="empty">Cargando…</div></main>
+  <script>window.SG_CLOUD={url:"https://iowqbtpqlbytoabbohnh.supabase.co",key:"sb_publishable_KtA65R8o7yYHa4rhfMBizw_N6dCrJ05"}</script>
+<script>
+{
+const C=window.SG_CLOUD,cod=(new URLSearchParams(location.search).get('t')||'').trim().toUpperCase(),A=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const wa=(t,x)=>'https://wa.me/'+String(t||'').replace(/\D/g,'')+'?text='+encodeURIComponent(x||'');
+const rpc=(f,b)=>fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||('Error '+r.status));return j});
+let T=null,dia='',hora='';
+const toMin=h=>{const [a,b]=String(h).split(':').map(Number);return a*60+b},toH=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function dias(){const H=T.horario||{},D=H.dias||[1,2,3,4,5,6],L=[];const d=new Date();for(let i=0;i<21&&L.length<14;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(D.includes(x.getDay()))L.push(x)}return L}
+function slots(f){const H=T.horario||{},ini=toMin(H.desde||'09:00'),fin=toMin(H.hasta||'18:00'),cada=Math.max(10,+H.cada||30),oc=new Set((T.ocupados||[]).filter(o=>o.f==f).map(o=>o.h)),now=new Date(),hoy=ymd(now)==f,nm=now.getHours()*60+now.getMinutes()+60,L=[];
+ for(let m=ini;m+cada<=fin;m+=cada){const h=toH(m);if(!oc.has(h)&&!(hoy&&m<nm))L.push(h)}return L}
+function head(){return `<header><div class="t">${T.logo?`<img src="${esc(T.logo)}" alt="">`:''}<span>${esc(T.taller||'')}</span></div><h1>Pedí tu turno</h1>${T.dir?`<div style="opacity:.9;font-size:14px;margin-top:4px">${esc(T.dir)}</div>`:''}</header>`}
+function draw(err){const D=dias();if(!dia){const f=D.find(d=>slots(ymd(d)).length);dia=f?ymd(f):''}const S=dia?slots(dia):[];if(!S.includes(hora))hora='';
+ A.innerHTML=`<div class="card">${head()}
+ <section><h2>1. Elegí el día</h2><div class="days">${D.map(d=>{const f=ymd(d),n=slots(f).length;return `<button class="day ${f==dia?'on':''}" data-d="${f}" ${n?'':'disabled'} aria-label="${DS[d.getDay()]} ${d.getDate()} de ${MS[d.getMonth()]}${n?'':', sin horarios'}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MS[d.getMonth()]}</small></button>`}).join('')}</div></section>
+ <section><h2>2. Elegí el horario</h2>${S.length?`<div class="slots">${S.map(h=>`<button class="slot ${h==hora?'on':''}" data-h="${h}">${h}</button>`).join('')}</div>`:'<p class="mu" style="margin:0">No quedan horarios libres para ese día.</p>'}</section>
+ <section><h2>3. Tus datos</h2><form id="f" novalidate>
+ <label for="n">Nombre y apellido</label><input id="n" autocomplete="name" required>
+ <label for="w">WhatsApp</label><input id="w" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej.: 381 555 1234" required>
+ <label for="e">Equipo <span class="mu">(opcional)</span></label><input id="e" placeholder="Ej.: Samsung A32, notebook HP, PS4…">
+ <label for="m">¿Qué le pasa? <span class="mu">(opcional)</span></label><textarea id="m" placeholder="Contanos brevemente la falla"></textarea>
+ ${err?`<div class="err" role="alert">${esc(err)}</div>`:''}
+ <button class="btn p" type="submit" ${dia&&hora?'':'disabled'}>${dia&&hora?`Confirmar turno · ${DS[new Date(dia+'T12:00').getDay()]} ${dia.slice(8)}/${dia.slice(5,7)} ${hora}`:'Elegí día y horario'}</button></form></section></div>
+ ${T.tel?`<p class="mu" style="text-align:center;margin-top:14px">¿Dudas? <a href="${wa(T.tel,'Hola, quería consultar por un turno.')}" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>`:''}`;
+ A.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{keep();dia=b.dataset.d;hora='';draw()});
+ A.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{keep();hora=b.dataset.h;draw()});
+ restore();document.getElementById('f').onsubmit=enviar}
+let F={};const keep=()=>{const g=id=>document.getElementById(id);if(g('n'))F={n:g('n').value,w:g('w').value,e:g('e').value,m:g('m').value}};
+const restore=()=>{for(const k in F){const x=document.getElementById(k);if(x)x.value=F[k]}};
+async function enviar(ev){ev.preventDefault();keep();if(!dia||!hora)return;if(F.n.trim().length<2)return draw('Escribí tu nombre');if(F.w.replace(/\D/g,'').length<8)return draw('Escribí un WhatsApp válido');
+ const b=ev.target.querySelector('button[type=submit]');b.disabled=true;b.textContent='Reservando…';
+ try{await rpc('turnos_pedir',{p_codigo:cod,p_nombre:F.n,p_tel:F.w,p_fecha:dia,p_hora:hora,p_equipo:F.e,p_motivo:F.m});
+  const f=new Date(dia+'T12:00'),txt=`${DS[f.getDay()]} ${f.getDate()} de ${MS[f.getMonth()]} a las ${hora}`;
+  A.innerHTML=`<div class="card">${head()}<section style="text-align:center"><div class="ok">✓</div><h2 style="font-size:22px">¡Turno reservado!</h2><p style="font-size:18px;margin:4px 0"><b>${txt}</b></p><p class="mu">El taller ya lo recibió. Si necesitás cambiarlo o cancelarlo, avisá por WhatsApp.</p>
+  ${T.tel?`<a class="btn g" target="_blank" rel="noopener" href="${wa(T.tel,`Hola, soy ${F.n}. Reservé un turno para el ${txt}${F.e?' ('+F.e+')':''}.`)}">Avisar al taller por WhatsApp</a>`:''}</section></div>`}
+ catch(e){try{T=await rpc('turnos_info',{p_codigo:cod})||T}catch(x){}hora='';draw(e.message||'No se pudo reservar. Probá de nuevo.')}}
+(async()=>{if(!C||!cod){A.innerHTML='<div class="card"><div class="empty">Link incompleto. Pedile al taller el link de turnos.</div></div>';return}
+ try{T=await rpc('turnos_info',{p_codigo:cod})}catch(e){A.innerHTML='<div class="card"><div class="empty">No se pudo cargar. Revisá tu conexión y recargá la página.</div></div>';return}
+ if(!T){A.innerHTML='<div class="card"><div class="empty">Este taller no está tomando turnos online en este momento.</div></div>';return}
+ if(T.color){document.documentElement.style.setProperty('--ac',T.color)}document.title='Turnos · '+(T.taller||'');draw()})();
+}
+</script>
+</body>
+</html>
