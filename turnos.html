@@ -51,6 +51,8 @@ function dias(){const H=T.horario||{},D=H.dias||[1,2,3,4,5,6],L=[];const d=new D
 function slots(f){const H=T.horario||{},ini=toMin(H.desde||'09:00'),fin=toMin(H.hasta||'18:00'),cada=Math.max(10,+H.cada||30),oc=new Set((T.ocupados||[]).filter(o=>o.f==f).map(o=>o.h)),now=new Date(),hoy=ymd(now)==f,nm=now.getHours()*60+now.getMinutes()+60,L=[];
  for(let m=ini;m+cada<=fin;m+=cada){const h=toH(m);if(!oc.has(h)&&!(hoy&&m<nm))L.push(h)}return L}
 function head(){return `<header><div class="t">${T.logo?`<img src="${esc(T.logo)}" alt="">`:''}<span>${esc(T.taller||'')}</span></div><h1>Pedí tu turno</h1>${T.dir?`<div style="opacity:.9;font-size:14px;margin-top:4px">${esc(T.dir)}</div>`:''}</header>`}
+function sgBrand(color,ico){if(color)document.documentElement.style.setProperty('--ac',color);if(ico){let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=ico}
+ if(!document.getElementById('sgf')){const f=document.createElement('div');f.id='sgf';f.style.cssText='text-align:center;font-size:12px;opacity:.7;padding:18px 0 28px;display:flex;gap:6px;justify-content:center;align-items:center';f.innerHTML='<img src="icon-192.png" width="16" height="16" style="border-radius:4px" alt="">Hecho con <a href="index.html" style="color:inherit">System Gestión</a>';A.after(f)}}
 function draw(err){const D=dias();if(!dia){const f=D.find(d=>slots(ymd(d)).length);dia=f?ymd(f):''}const S=dia?slots(dia):[];if(!S.includes(hora))hora='';
  A.innerHTML=`<div class="card">${head()}
  <section><h2>1. Elegí el día</h2><div class="days">${D.map(d=>{const f=ymd(d),n=slots(f).length;return `<button class="day ${f==dia?'on':''}" data-d="${f}" ${n?'':'disabled'} aria-label="${DS[d.getDay()]} ${d.getDate()} de ${MS[d.getMonth()]}${n?'':', sin horarios'}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MS[d.getMonth()]}</small></button>`}).join('')}</div></section>
@@ -83,7 +85,7 @@ async function enviar(ev){ev.preventDefault();keep();if(!dia||!hora)return;if(F.
 (async()=>{if(!C||!cod){A.innerHTML='<div class="card"><div class="empty">Link incompleto. Pedile al taller el link de turnos.</div></div>';return}
  try{T=await rpc('turnos_info',{p_codigo:cod})}catch(e){A.innerHTML='<div class="card"><div class="empty">No se pudo cargar. Revisá tu conexión y recargá la página.</div></div>';return}
  if(!T){A.innerHTML='<div class="card"><div class="empty">Este taller no está tomando turnos online en este momento.</div></div>';return}
- if(T.color){document.documentElement.style.setProperty('--ac',T.color)}document.title='Turnos · '+(T.taller||'');draw()})();
+ sgBrand(T.color,T.logo);document.title='Turnos · '+(T.taller||'');draw()})();
 }
 </script>
 </body>
