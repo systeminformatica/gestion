@@ -158,12 +158,23 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 .res a,.res button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:9px;background:none;cursor:pointer;color:inherit}
 .res button:hover,.res button.sel{background:var(--ac2)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
-#toast.on{opacity:1}
+#toast.on{opacity:1}#menuB,#tabbar{display:none}
 .sw{width:38px;height:34px;padding:0;border-radius:8px;cursor:pointer;min-height:0}
 @media(max-width:1000px){.pos{grid-template-columns:1fr}.cart{position:static}}
 @media(max-width:900px){.app,body.mini .app{grid-template-columns:1fr}aside{position:sticky;height:auto;padding:8px 10px;z-index:6;flex-direction:row;align-items:center;gap:8px}
- .brand{padding:0}.brand div:last-child,.grp,.me,#miniB{display:none}nav{display:flex;overflow-x:auto;gap:2px}nav a{flex:none}body.mini .tx{display:inline}.two{grid-template-columns:1fr}.hdr{top:56px}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mu);font-size:12px;font-weight:700}.stack td:empty{display:none}.bars .b{grid-template-columns:96px minmax(0,1fr) 56px}.kb{grid-auto-columns:82vw}.hdr .kbtn span.tx2{display:none}}
+ aside{justify-content:space-between;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-right:0;border-bottom:1px solid var(--ln);top:0}
+ .brand{padding:0;min-width:0}.brand b{display:none}.brand div:last-child small{font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:62vw}
+ .me,#miniB{display:none}body.mini .tx,body.mini .grp,body.mini .cnt,body.mini .brand div:last-child{display:revert}
+ #menuB{display:inline-flex}
+ nav#nav{display:none}
+ body.drawer nav#nav{display:block;position:fixed;left:0;right:0;top:calc(59px + env(safe-area-inset-top));bottom:calc(64px + env(safe-area-inset-bottom));background:var(--pn);overflow-y:auto;padding:6px 14px 20px;z-index:20;border-top:1px solid var(--ln)}
+ body.drawer nav#nav a{padding:12px 10px;font-size:16px}body.drawer{overflow:hidden}
+ #tabbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--pn);border-top:1px solid var(--ln);grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #tabbar a,#tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px/1.1 inherit;font-family:inherit;color:var(--mu);text-decoration:none;background:none;border:0;padding:4px 2px;position:relative;cursor:pointer;min-height:0}
+ #tabbar svg{width:23px;height:23px}#tabbar .on{color:var(--ac)}#tabbar .cnt{position:absolute;top:0;left:calc(50% + 6px);font-size:10px;padding:0 5px}
+ main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+ .two{grid-template-columns:1fr}.hdr{top:calc(59px + env(safe-area-inset-top));flex-wrap:nowrap}.hdr kbd,.hdr .hv,.hdr #sync{display:none}.hdr .kbtn{flex:1;min-width:0;justify-content:flex-start}.hdr .kbtn .tx2{display:inline!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mu);font-size:12px;font-weight:700}.stack td:empty{display:none}.bars .b{grid-template-columns:96px minmax(0,1fr) 56px}.kb{grid-auto-columns:82vw}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
 /* Comprobantes premium */
@@ -262,10 +273,12 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 <div class="app">
 <aside>
  <div class="brand"><div class="logo">SG</div><div><b>System Gestión</b><small id="bizName">Servicio técnico</small></div></div>
+ <button class="btn ic" id="menuB" data-act="drawer" aria-label="Abrir el menú" aria-expanded="false"></button>
  <nav id="nav" aria-label="Módulos"></nav>
  <div class="me"><label for="meSel">Usando como</label><select id="meSel"></select></div>
 </aside>
 <main id="main"><p>Cargando…</p></main>
+<nav id="tabbar" aria-label="Accesos rápidos"></nav>
 </div>
 <div id="mb"><div class="modal" id="md" role="dialog" aria-modal="true"></div></div>
 <div id="printArea"></div>
@@ -385,9 +398,12 @@ const VIEWS={};
 function badges(){return{ordenes:S.ordenes.filter(o=>!CERR.includes(o.estado)&&vis(o)).length,turnos:S.turnos.filter(t=>t.fecha==hoy()).length,inventario:S.inventario.filter(i=>num(i.stock)<=num(i.min)).length,presupuestos:S.presupuestos.filter(p=>p.estado=='Pendiente').length,avisos:avPend()}}
 function nav(){const b=badges();
  $('#nav').innerHTML=`<button class="btn s ic" id="miniB" data-act="mini" title="Achicar o agrandar menú" aria-label="Achicar o agrandar menú" style="margin:0 0 6px 4px">${ic('panel-left','≡')}</button>`+navList().map(([g,l])=>{const L=l.filter(x=>canRole(x[0]));return L.length?`<div class="grp">${g}</div>`+L.map(([k,t,i])=>planOk(k)?`<a href="#${k}" class="${view==k?'on':''}" title="${t}">${ic(i,t[0])}<span class="tx">${t}</span>${b[k]?`<span class="cnt">${b[k]}</span>`:''}</a>`:`<a href="#plan" class="lk" title="${t}: disponible en planes superiores">${ic(i,t[0])}<span class="tx">${t}</span>${ic('lock','·')}</a>`).join(''):''}).join('');
+ const T=[['panel','Inicio','layout-dashboard'],['ordenes','Servicio','wrench'],['ventas','Vender','shopping-cart'],['clientes','Clientes','users']].filter(x=>can(x[0]));const dr=document.body.classList.contains('drawer');
+ $('#tabbar').innerHTML=T.map(([k,t,i])=>`<a href="#${k}" class="${view==k&&!dr?'on':''}">${ic(i,t[0])}<span>${t}</span>${b[k]?`<span class="cnt">${b[k]}</span>`:''}</a>`).join('')+`<button data-act="drawer" class="${dr?'on':''}" aria-label="Más opciones">${ic(dr?'x':'menu','≡')}<span>${dr?'Cerrar':'Más'}</span></button>`;
+ $('#menuB').innerHTML=ic(dr?'x':'menu','≡');$('#menuB').setAttribute('aria-expanded',dr);
  $('#bizName').textContent=S.negocio.nombre;$('aside .logo').innerHTML=S.negocio.logo?`<img src="${esc(S.negocio.logo)}" alt="">`:'SG';
  if($('#meSel'))$('#meSel').innerHTML=S.usuarios.map(u=>`<option value="${esc(u.id)}" ${u.id==me().id?'selected':''}>${esc(u.nombre)} · ${esc(u.rol)}</option>`).join('')}
-const hdr=()=>`<div class="hdr"><button class="btn kbtn" data-act="pal">${ic('search','⌕')}<span class="tx2">Buscar orden, cliente, IMEI o producto…</span><kbd>Ctrl K</kbd></button><div class="row">${CLOUD?`<span id="sync" class="mu" style="white-space:nowrap">${syncLabel()}</span>`:''}${CLOUD&&!standalone?`<button class="btn" id="instB" data-act="instalar" style="${DEFP||isIOS?'':'display:none'}">${ic('download','↓')}<span class="tx2">Instalar app</span></button>`:''}<button class="btn ic" data-act="theme" title="Modo claro / oscuro" aria-label="Cambiar modo claro u oscuro">${ic('moon','◐')}</button>${can('ventas')?`<a class="btn" href="#ventas">${ic('shopping-cart','$')}<span class="tx2">Vender</span></a>`:''}<button class="btn p" data-act="nuevaOrden">${ic('plus','+')} Nueva orden</button></div></div>`;
+const hdr=()=>`<div class="hdr"><button class="btn kbtn" data-act="pal">${ic('search','⌕')}<span class="tx2">${innerWidth<900?'Buscar…':'Buscar orden, cliente, IMEI o producto…'}</span><kbd>Ctrl K</kbd></button><div class="row">${CLOUD?`<span id="sync" class="mu" style="white-space:nowrap">${syncLabel()}</span>`:''}${CLOUD&&!standalone?`<button class="btn" id="instB" data-act="instalar" style="${DEFP||isIOS?'':'display:none'}">${ic('download','↓')}<span class="tx2">Instalar app</span></button>`:''}<button class="btn ic" data-act="theme" title="Modo claro / oscuro" aria-label="Cambiar modo claro u oscuro">${ic('moon','◐')}</button>${can('ventas')?`<a class="btn hv" href="#ventas">${ic('shopping-cart','$')}<span class="tx2">Vender</span></a>`:''}<button class="btn p" data-act="nuevaOrden">${ic('plus','+')} Nueva orden</button></div></div>`;
 const demoBar=()=>offBanner()+planBanner()+(S.demo?`<div class="demo"><span>Estás viendo <b>datos de ejemplo</b>. Probá todo con tranquilidad.</span>${me().rol=='Administrador'?'<button class="btn s p" data-act="limpiar">Borrar ejemplos y empezar</button>':''}</div>`:'');
 
 function render(keep){view=(location.hash.slice(1)||'panel');if(!VIEWS[view])view='panel';if(!can(view))view='panel';nav();
@@ -1604,7 +1620,8 @@ const clean=()=>{audit('Borró todos los datos del taller','');Object.assign(S,{
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('No se pudo copiar: seleccioná el texto y copialo a mano')}}
 
 const ACT={
- nuevaOrden:()=>newOrder(),det:d=>openOrder(d.id),close,mini:()=>{document.body.classList.toggle('mini');try{localStorage.setItem(K+'_mini',document.body.classList.contains('mini')?'1':'')}catch(e){}},
+ nuevaOrden:()=>newOrder(),det:d=>openOrder(d.id),close,drawer:()=>{document.body.classList.toggle('drawer');nav();icons()},
+ mini:()=>{document.body.classList.toggle('mini');try{localStorage.setItem(K+'_mini',document.body.classList.contains('mini')?'1':'')}catch(e){}},
  theme:()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem(K+'_th',r.dataset.theme)}catch(e){}},
  ir:d=>{location.hash==='#'+d.v?render():location.hash=d.v},
  oModo:d=>{oModo=d.m;render()},
@@ -1763,7 +1780,7 @@ document.addEventListener('dragend',e=>{e.target.classList?.remove('drag');$$('.
 document.addEventListener('dragover',e=>{const c=e.target.closest?.('.kcol');if(!c)return;e.preventDefault();$$('.kcol.ov').forEach(x=>x!=c&&x.classList.remove('ov'));c.classList.add('ov')});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('.kcol');if(!c)return;e.preventDefault();c.classList.remove('ov');const o=S.ordenes.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(o&&setEstado(o,c.dataset.col)){ordBody();nav()}});
 $('#mb').addEventListener('click',e=>{if(e.target.id=='mb')close()});
-window.addEventListener('hashchange',()=>{close();render()});
+window.addEventListener('hashchange',()=>{document.body.classList.remove('drawer');close();render()});
 try{if(localStorage.getItem(K+'_mini'))document.body.classList.add('mini');const th=localStorage.getItem(K+'_th');if(th)document.documentElement.dataset.theme=th}catch(e){}
 window.addEventListener('beforeunload',e=>{if(CLOUD&&SYNC!='ok'){push();e.preventDefault();e.returnValue=''}});
 if(CLOUD&&'serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
