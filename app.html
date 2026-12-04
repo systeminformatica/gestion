@@ -81,8 +81,8 @@ textarea{min-height:76px;resize:vertical}
 label{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:4px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .full{grid-column:1/-1}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-.tab{border:1px solid var(--ln);background:var(--pn);border-radius:20px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:34px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px;margin-bottom:14px}.tab,.btn,.seg button{flex-shrink:0}.row>.btn{max-width:100%}@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}}
+.tab{border:1px solid var(--ln);background:var(--pn);border-radius:20px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:34px}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tw{overflow-x:auto;background:var(--pn);border:1px solid var(--ln);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -163,7 +163,7 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 @media(max-width:1000px){.pos{grid-template-columns:1fr}.cart{position:static}}
 @media(max-width:900px){.app,body.mini .app{grid-template-columns:1fr}aside{position:sticky;height:auto;padding:8px 10px;z-index:6;flex-direction:row;align-items:center;gap:8px}
  aside{justify-content:space-between;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-right:0;border-bottom:1px solid var(--ln);top:0}
- .brand{padding:0;min-width:0}.brand b{display:none}.brand div:last-child small{font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:62vw}
+ .brand{padding:0;min-width:0}.brand small{display:none!important}.brand b{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:62vw}
  .me,#miniB{display:none}body.mini .tx,body.mini .grp,body.mini .cnt,body.mini .brand div:last-child{display:revert}
  #menuB{display:inline-flex}
  nav#nav{display:none}
