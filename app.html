@@ -158,7 +158,12 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 .res a,.res button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:9px;background:none;cursor:pointer;color:inherit}
 .res button:hover,.res button.sel{background:var(--ac2)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
-#toast.on{opacity:1}.logo.sgl{background:none;border-radius:22%;box-shadow:0 4px 12px rgba(8,14,40,.25)}.logo.sgl img{object-fit:contain}#menuB,#tabbar{display:none}
+#toast.on{opacity:1}
+.rs-top{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:18px;align-items:center;margin-top:14px}.rs-big{border-radius:14px;padding:16px 18px;background:color-mix(in srgb,var(--c) 10%,var(--pn));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}.rs-big span{font-weight:700;color:var(--mu);font-size:14px}.rs-big b{display:block;font-size:34px;line-height:1.15;color:var(--c);letter-spacing:-.02em}.rs-big small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.rs-bar{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--ln)}.rs-bar i{display:block;height:100%}
+.rs-t{border:1px solid var(--ln);border-radius:12px;overflow:hidden}.rs-r{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--ln);align-items:center}.rs-r:last-child{border-bottom:0}.rs-r b{white-space:nowrap;flex:none}.rs-r small{display:block;color:var(--mu);font-size:12px;font-weight:500}.rs-r span{font-weight:600}.rs-r.b{background:var(--ac2)}.rs-r.b b,.rs-r.b span{font-weight:800;font-size:16px}
+.rs-warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#d97706 12%,var(--pn));border:1px solid color-mix(in srgb,#d97706 40%,transparent);font-size:13.5px}
+@media(max-width:700px){.rs-top{grid-template-columns:1fr}.rs-big b{font-size:28px}}.logo.sgl{background:none;border-radius:22%;box-shadow:0 4px 12px rgba(8,14,40,.25)}.logo.sgl img{object-fit:contain}#menuB,#tabbar{display:none}
 .sw{width:38px;height:34px;padding:0;border-radius:8px;cursor:pointer;min-height:0}
 @media(max-width:1000px){.pos{grid-template-columns:1fr}.cart{position:static}}
 @media(max-width:900px){.app,body.mini .app{grid-template-columns:1fr}aside{position:sticky;height:auto;padding:8px 10px;z-index:6;flex-direction:row;align-items:center;gap:8px}
@@ -797,6 +802,66 @@ function hist(id){const c=S.clientes.find(x=>x.id==id),O=S.ordenes.filter(o=>o.c
  <h2 style="margin-top:16px">Compras en mostrador</h2>${V.length?V.map(v=>`<div class="row sb" style="padding:6px 0;border-bottom:1px solid var(--ln)"><span>${fd(v.fecha)} · ${v.items.map(i=>esc(i.cant+' x '+i.desc)).join(', ')}</span><b>${money(v.total)}</b></div>`).join(''):'<p class="mu">Sin compras.</p>'}<h2 style="margin-top:16px">Cuenta corriente</h2>${ccBox(c)}`)}
 
 /* ---------------- Estadísticas ---------------- */
+/* ---------------- Ganancia real y contabilidad ---------------- */
+let rMes='';
+const RES_DEF={tarj:6,mp:6.3,impFijo:0,impPct:0};
+const resCfg=()=>Object.assign({},RES_DEF,S.negocio.res||{});
+const esDevol=c=>/^(Devolución|Anulación|Diferencia devuelta)/.test(c.concepto||'');
+const esCompra=c=>/^(Compra a|Pago compra a)/.test(c.concepto||'');
+function resMes(m){const R=resCfg(),inM=d=>String(d||'').startsWith(m),C=S.caja.filter(c=>inM(c.fecha));
+ const ingC=C.filter(c=>c.tipo=='Ingreso'&&!/^Saldo inicial/.test(c.concepto||''));
+ const ing=ingC.reduce((a,c)=>a+num(c.monto),0),dev=C.filter(c=>c.tipo=='Egreso'&&esDevol(c)).reduce((a,c)=>a+num(c.monto),0);
+ const rep=ingC.filter(c=>/orden|Orden|Adelanto/.test(c.concepto||'')).reduce((a,c)=>a+num(c.monto),0),vta=ingC.filter(c=>/^Venta/.test(c.concepto||'')).reduce((a,c)=>a+num(c.monto),0);
+ const porMedio={};ingC.forEach(c=>{porMedio[c.medio||'Efectivo']=(porMedio[c.medio||'Efectivo']||0)+num(c.monto)});
+ const ent=S.ordenes.filter(o=>o.estado=='Entregado'&&inM(o.entregado)),vts=S.ventas.filter(v=>v.estado=='OK'&&inM(v.fecha));
+ const cRep=ent.reduce((a,o)=>a+o.items.reduce((s,i)=>s+num(i.costo)*num(i.cant||1),0),0),cExt=ent.reduce((a,o)=>a+num(o.ext&&o.ext.costo),0),cVta=vts.reduce((a,v)=>a+v.items.reduce((s,i)=>s+num(i.costo)*num(i.cant),0),0);
+ const sinCosto=ent.reduce((a,o)=>a+o.items.filter(i=>i.tipo=='repuesto'&&!num(i.costo)).length,0)+vts.reduce((a,v)=>a+v.items.filter(i=>!(i.sv||i.libre)&&!num(i.costo)).length,0);
+ const com=S.usuarios.reduce((a,u)=>{const mo=ent.filter(o=>o.tecnico==u.nombre).reduce((s,o)=>s+o.items.filter(i=>i.tipo!='repuesto').reduce((x,i)=>x+num(i.precio)*num(i.cant||1),0),0);return a+mo*num(u.comision)/100},0);
+ const cob=num(porMedio['Tarjeta'])*num(R.tarj)/100+num(porMedio['Mercado Pago'])*num(R.mp)/100;
+ const G=S.gastos.filter(g=>inM(g.fecha)),gas=G.reduce((a,g)=>a+num(g.monto),0),gCat={};G.forEach(g=>{const k=g.cat||g.tipo||'Otros';gCat[k]=(gCat[k]||0)+num(g.monto)});
+ const imp=num(R.impFijo)+(ing-dev)*num(R.impPct)/100;
+ const neto=ing-dev,costo=cRep+cExt+cVta,gan=neto-costo-com-cob-gas-imp;
+ const egr=C.filter(c=>c.tipo=='Egreso').reduce((a,c)=>a+num(c.monto),0),compras=C.filter(c=>c.tipo=='Egreso'&&esCompra(c)).reduce((a,c)=>a+num(c.monto),0);
+ return {m,ing,dev,neto,rep,vta,otros:ing-rep-vta,porMedio,cRep,cExt,cVta,costo,sinCosto,com,cob,gas,gCat,imp,gan,mg:neto?gan/neto*100:0,egr,compras,flujo:ing-egr,nEnt:ent.length,nVta:vts.length}}
+function resDeben(){const x=S.clientes.map(c=>ccSaldo(c.id)).filter(v=>v>0);return {cc:x.reduce((a,v)=>a+v,0),n:x.length}}
+function resBox(){const m=rMes||hoy().slice(0,7),r=resMes(m),[y,mm]=m.split('-').map(Number),pm=ymd(new Date(y,mm-2,1)).slice(0,7),p=resMes(pm),R=resCfg(),D=resDeben();
+ const nm=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],ms=[...Array(12)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);return ymd(d).slice(0,7)});
+ const vs=p.gan?((r.gan-p.gan)/Math.abs(p.gan)*100):null;
+ const fila=(t,v,sub,neg,b)=>`<div class="rs-r${b?' b':''}"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b style="${neg&&v?'color:var(--al)':''}">${neg&&v?'− ':''}${money(v)}</b></div>`;
+ const parts=[['Costos',r.costo,'#d97706'],['Comisiones',r.com+r.cob,'#8b5cf6'],['Gastos',r.gas,'var(--al)'],['Impuestos',r.imp,'#64748b'],['Ganancia',Math.max(0,r.gan),'var(--ok)']],tot=Math.max(1,parts.reduce((a,x)=>a+x[1],0));
+ return `<div class="box rs"><div class="row sb"><div><h2 style="margin:0">Ganancia neta del mes</h2><div class="mu">Lo que cobraste en el mes, menos costos, comisiones, gastos e impuestos.</div></div><div class="row"><select id="rMes" style="width:auto" aria-label="Mes">${ms.map(x=>`<option value="${x}" ${x==m?'selected':''}>${nm[+x.slice(5)-1]} ${x.slice(0,4)}</option>`).join('')}</select><button class="btn" data-act="resCfg">${ic('settings-2','')} Comisiones e impuestos</button><button class="btn" data-act="resXls">${ic('file-spreadsheet','')} Resumen para el contador</button></div></div>
+ <div class="rs-top"><div class="rs-big" style="--c:${r.gan<0?'var(--al)':'var(--ok)'}"><span>${r.gan<0?'Pérdida del mes':'Ganancia neta'}</span><b>${money(Math.abs(r.gan))}</b><small>${!r.neto?'Todavía no hay cobros este mes':r.gan<0?'Lo que cobraste no alcanzó a cubrir los costos y gastos':`Margen ${Math.round(r.mg)}% · de cada $100 que cobrás te quedan $${Math.round(r.mg)}`}${vs!=null&&isFinite(vs)?` · <span style="color:${vs>=0?'var(--ok)':'var(--al)'};font-weight:800">${vs>=0?'▲':'▼'} ${Math.abs(Math.round(vs))}% vs ${nm[+pm.slice(5)-1].toLowerCase()}</span>`:''}</small></div>
+ <div class="rs-bar">${parts.filter(x=>x[1]>0).map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}" title="${x[0]}: ${money(x[1])}"></i>`).join('')}</div><div class="leg" style="margin-top:6px">${parts.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}</span>`).join('')}</div></div>
+ ${r.sinCosto?`<div class="rs-warn">${ic('alert-triangle','!')} Hay <b>${r.sinCosto}</b> repuesto(s) o producto(s) vendidos este mes <b>sin costo cargado</b>. La ganancia neta es menor de lo que se ve: cargá el costo en Productos o en cada orden.</div>`:''}
+ <div class="two" style="margin-top:12px"><div class="rs-t">
+  ${fila('Cobraste',r.ing,`Reparaciones ${money(r.rep)} · Ventas ${money(r.vta)}${r.otros>0?' · Otros '+money(r.otros):''}`)}
+  ${r.dev?fila('Devoluciones y anulaciones',r.dev,'',1):''}
+  ${fila('Repuestos y mercadería',r.cRep+r.cVta,'Lo que te costó lo que vendiste y usaste en reparaciones',1)}
+  ${r.cExt?fila('Técnicos externos',r.cExt,'',1):''}
+  ${fila('Comisiones de técnicos',r.com,'',1)}
+  ${fila('Comisiones de tarjeta y Mercado Pago',r.cob,`Estimado: tarjeta ${num(R.tarj)}% · Mercado Pago ${num(R.mp)}%`,1)}
+  ${fila('Gastos del mes',r.gas,Object.entries(r.gCat).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>esc(k)+' '+money(v)).join(' · '),1)}
+  ${fila('Impuestos',r.imp,num(R.impFijo)||num(R.impPct)?`${num(R.impFijo)?'Fijo '+money(R.impFijo):''}${num(R.impFijo)&&num(R.impPct)?' + ':''}${num(R.impPct)?num(R.impPct)+'% de lo cobrado':''}`:'Configuralos en "Comisiones e impuestos"',1)}
+  ${fila(r.gan<0?'Pérdida del mes':'Ganancia neta',Math.abs(r.gan),'',r.gan<0,1)}</div>
+ <div><div class="rs-t">${fila('Entró a la caja',r.ing)}${fila('Salió de la caja',r.egr,'Incluye compras de mercadería para stock: '+money(r.compras),1)}${fila('Diferencia de caja del mes',r.flujo,'',0,1)}</div>
+  <div class="rs-t" style="margin-top:10px">${Object.entries(r.porMedio).sort((a,b)=>b[1]-a[1]).map(([k,v])=>fila('Cobrado en '+esc(k),v)).join('')||'<p class="mu" style="padding:8px">Sin cobros.</p>'}</div>
+  <div class="rs-t" style="margin-top:10px">${fila('Te deben los clientes',D.cc,D.n?D.n+' cliente(s) con cuenta corriente':'Nadie te debe')}</div></div></div>
+ <p class="mu" style="font-size:12px;margin:10px 0 0">La compra de mercadería para stock no se descuenta de la ganancia: se descuenta su costo recién cuando la vendés o la usás en una reparación. Así no se cuenta dos veces.</p></div>`}
+function resCfgModal(){const R=resCfg();modal(`<div class="mh"><h2 style="margin:0">Comisiones e impuestos</h2><button class="btn" data-act="close">Cancelar</button></div>
+ <p class="mu">Sirven para calcular lo que realmente te queda. Poné los valores aproximados que pagás.</p>
+ <div class="fg"><div><label for="rc_t">Comisión de tarjeta (%)</label><input id="rc_t" value="${num(R.tarj)}" inputmode="decimal"></div><div><label for="rc_m">Comisión de Mercado Pago (%)</label><input id="rc_m" value="${num(R.mp)}" inputmode="decimal"></div>
+ <div><label for="rc_f">Impuestos fijos por mes ($)</label><input id="rc_f" value="${num(R.impFijo)}" inputmode="decimal" placeholder="Ej.: cuota de Monotributo"></div><div><label for="rc_p">Impuestos sobre lo cobrado (%)</label><input id="rc_p" value="${num(R.impPct)}" inputmode="decimal" placeholder="Ej.: Ingresos Brutos"></div></div>
+ <p class="mu" style="font-size:13px">Ejemplo para un monotributista: en "fijos" la cuota mensual del Monotributo, y en "%" la alícuota de Ingresos Brutos si la pagás aparte. Tu contador te puede decir los valores exactos.</p>
+ <div class="row end" style="margin-top:12px"><button class="btn p" data-act="resCfgOk">Guardar</button></div>`,1)}
+function resXls(){const m=rMes||hoy().slice(0,7),r=resMes(m),inM=d=>String(d||'').startsWith(m);
+ const res=[['Concepto','Importe'],['Cobrado en el mes',r.ing],['  Reparaciones',r.rep],['  Ventas',r.vta],['  Otros',r.otros],['Devoluciones y anulaciones',-r.dev],['Ingresos netos',r.neto],['Costo de repuestos y mercadería',-(r.cRep+r.cVta)],['Técnicos externos',-r.cExt],['Comisiones de técnicos',-r.com],['Comisiones de tarjeta y Mercado Pago (estimado)',-r.cob],['Gastos',-r.gas],...Object.entries(r.gCat).map(([k,v])=>['  '+k,-v]),['Impuestos',-r.imp],['GANANCIA NETA',r.gan],['Margen %',Math.round(r.mg*10)/10],[],['Flujo de caja'],['Entró a la caja',r.ing],['Salió de la caja',-r.egr],['  de eso, compras de mercadería',-r.compras],['Diferencia de caja',r.flujo],[],['Cobrado por medio de pago'],...Object.entries(r.porMedio)];
+ const caja=[['Fecha','Tipo','Concepto','Medio','Monto'],...S.caja.filter(c=>inM(c.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(c=>[c.fecha,c.tipo,c.concepto,c.medio||'',(c.tipo=='Egreso'?-1:1)*num(c.monto)])];
+ const gas=[['Fecha','Tipo','Categoría','Descripción','Monto'],...S.gastos.filter(g=>inM(g.fecha)).map(g=>[g.fecha,g.tipo,g.cat||'',g.desc,num(g.monto)])];
+ const com=[['Fecha','Proveedor','Comprobante','Total'],...(S.compras||[]).filter(c=>inM(c.fecha)).map(c=>[c.fecha,c.proveedor||'',c.comp||'',num(c.total)])];
+ const fac=[['Fecha','Comprobante','Cliente','Documento','Neto','IVA','Total','CAE'],...(S.facturas||[]).filter(f=>inM(f.fecha)&&f.ambiente=='prod').map(f=>[f.fecha,fNom(f),f.receptor.nombre||'',f.docTipo==99?'':f.docNro,(f.nc?-1:1)*f.neto,(f.nc?-1:1)*f.iva,(f.nc?-1:1)*f.total,f.cae])];
+ const r2=A=>A.map(x=>x.map(v=>typeof v=='number'?(Math.round(v*100)/100||0):v));
+ dl('contador-'+m,[res,caja,gas,com,fac].map(r2),['Resultado','Caja','Gastos','Compras','Facturas'])}
+
 VIEWS.estadisticas=()=>{const M=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return ymd(d).slice(0,7)});
  const nm=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
  const I=M.map(m=>S.caja.filter(c=>c.tipo=='Ingreso'&&c.fecha.startsWith(m)).reduce((a,c)=>a+num(c.monto),0));
@@ -806,7 +871,7 @@ VIEWS.estadisticas=()=>{const M=[...Array(6)].map((_,i)=>{const d=new Date();d.s
  const pv={};S.ventas.filter(v=>v.estado=='OK').forEach(v=>v.items.forEach(i=>{pv[i.desc]=(pv[i.desc]||0)+i.cant}));const tp=Object.entries(pv).sort((a,b)=>b[1]-a[1]).slice(0,6),pm=Math.max(1,...tp.map(t=>t[1]));
  const tec={};S.ordenes.forEach(o=>{if(o.tecnico)tec[o.tecnico]=(tec[o.tecnico]||0)+1});
  return `<div class="top"><h1>Estadísticas</h1></div>
- <div class="cards"><div class="card"><div class="n">${money(f.ing)}</div><div class="l">Ingresos del mes</div></div><div class="card"><div class="n">${money(f.cst)}</div><div class="l">Costo de repuestos y mercadería</div></div><div class="card"><div class="n" style="color:var(--al)">${money(f.gas)}</div><div class="l">Gastos del mes</div></div><div class="card"><div class="n" style="color:${f.util<0?'var(--al)':'var(--ok)'}">${money(f.util)}</div><div class="l">Utilidad neta estimada</div></div></div>
+ ${resBox()}
  <div class="box"><div class="row sb"><h2>Ingresos y gastos, últimos 6 meses</h2><div class="leg"><span><i style="background:var(--ok)"></i>Ingresos</span><span><i style="background:var(--al)"></i>Gastos</span></div></div>
  <div class="chart">${M.map((m,i)=>`<div class="m"><div class="pair"><i style="height:${I[i]/mx*100}%;background:var(--ok)" title="${money(I[i])}"></i><i style="height:${G[i]/mx*100}%;background:var(--al)" title="${money(G[i])}"></i></div><span class="mu">${nm[+m.slice(5)-1]}</span></div>`).join('')}</div></div>
  <div class="two"><div class="box"><h2>Órdenes por estado</h2><div class="bars">${S.estados.map(e=>{const c=S.ordenes.filter(o=>o.estado==e.n).length;return `<div class="b"><span>${esc(e.n)}</span><div class="track"><i style="width:${c/nT*100}%;background:${e.c}"></i></div><b class="r">${c}</b></div>`}).join('')}</div>
@@ -1714,7 +1779,7 @@ const ACT={
  falla:(d,a)=>{let P=fallaParts();const f=d.f;if(fallaTiene(f))P=P.filter(x=>x.toLowerCase()!=f.toLowerCase());else P.push(f);D.falla=P.join(', ');$('#o_falla').value=D.falla;a.classList.toggle('sel')},
  garOn:d=>{D.garantia=d.c;$('#garB').innerHTML=garInner();toast('Se abrirá como orden de garantía')},garOff:()=>{D.garantia='';$('#garB').innerHTML=garInner()},
  sigClr:()=>{const c=$('#sigC');if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);c._cb&&c._cb('')},
- prt:d=>prt(d),shrGo:async()=>{try{await navigator.share({files:[SHR.file],text:SHR.o.msg});close()}catch(e){if(e.name!='AbortError'){close();shrDl();window.open(wa(SHR.o.tel,SHR.o.msg),'_blank')}}},shrDl:()=>shrDl(),
+ prt:d=>prt(d),resCfg:()=>resCfgModal(),resXls:()=>resXls(),resCfgOk:()=>{const v=id=>Math.max(0,parseFloat(String($(id).value).replace(',','.'))||0);S.negocio.res={tarj:v('#rc_t'),mp:v('#rc_m'),impFijo:v('#rc_f'),impPct:v('#rc_p')};save();close();render();toast('Guardado')},shrGo:async()=>{try{await navigator.share({files:[SHR.file],text:SHR.o.msg});close()}catch(e){if(e.name!='AbortError'){close();shrDl();window.open(wa(SHR.o.tel,SHR.o.msg),'_blank')}}},shrDl:()=>shrDl(),
  shO:d=>{const o=S.ordenes.find(x=>x.id==d.id),q=qrData(),qi=q?`<img src="${q}" style="width:28mm" alt="">`:'',nm=String(o.cliente||'').split(' ')[0];
   shareDoc({tel:o.tel,txt:ticketTxt(o,d.t),msg:`Hola ${nm}, te envío ${d.t=='entrega'?'el recibo de entrega':'la orden de ingreso'} ${o.cod} de ${S.negocio.nombre}.${portalLink(o)?' Podés seguir tu equipo acá: '+portalLink(o):''}`,name:fileName((d.t=='entrega'?'Recibo ':'Orden ')+o.cod),img:()=>tkDoc(o,d.t,qi,'72mm',1),a4:()=>pdDoc(o,d.t,qi,'cliente')})},
  shV:d=>{const v=S.ventas.find(x=>x.id==d.id);shareDoc({tel:v.tel,txt:vTxt(v),msg:`Hola${v.cliente?' '+String(v.cliente).split(' ')[0]:''}, te envío el comprobante de tu compra N° ${v.nro} en ${S.negocio.nombre}. ¡Gracias!`,name:fileName('Ticket '+v.nro),img:()=>tkVenta(v,'72mm'),a4:()=>pdVenta(v)})},
@@ -1785,7 +1850,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.urol){sb.from('usuarios').update({rol:t.value}).eq('id',t.dataset.urol).then(r=>{if(r.error)toast(errMsg(r.error));else{toast('Rol actualizado');audit('Cambió el rol de un usuario',t.value)}refreshUsers()})}
  if(t.dataset.ucom){sb.from('usuarios').update({comision:num(t.value)}).eq('id',t.dataset.ucom).then(r=>{if(r.error)toast(errMsg(r.error));else toast('Comisión actualizada');refreshUsers()})}
  if(t.id=='saP'||t.id=='saM')saHasta();
- if(t.id=='tOn')return tOn(t.checked);if(t.id=='fa_certF'&&t.files[0]){t.files[0].text().then(x=>{$('#fa_cert').value=x});return}if(t.id=='fMes'){fMes=t.value;render();return}if(t.id=='avAll'){avAll=t.checked;$('#avB').innerHTML=avBody();icons();return}if(t.id=='avD'){S.negocio.avisos=Object.assign(AVC(),{[avT]:Math.max(1,num(t.value))});save();render();return}if(t.id=='pMes'){pMes=t.value;render()}if(t.id=='bkF'&&t.files[0]){t.files[0].text().then(x=>{$('#bk').value=x;ACT.restore()});t.value=''}if(t.id=='impF'&&t.files[0]){impFile($('#impT').value,t.files[0]);t.value=''}
+ if(t.id=='tOn')return tOn(t.checked);if(t.id=='fa_certF'&&t.files[0]){t.files[0].text().then(x=>{$('#fa_cert').value=x});return}if(t.id=='fMes'){fMes=t.value;render();return}if(t.id=='rMes'){rMes=t.value;render();return}if(t.id=='avAll'){avAll=t.checked;$('#avB').innerHTML=avBody();icons();return}if(t.id=='avD'){S.negocio.avisos=Object.assign(AVC(),{[avT]:Math.max(1,num(t.value))});save();render();return}if(t.id=='pMes'){pMes=t.value;render()}if(t.id=='bkF'&&t.files[0]){t.files[0].text().then(x=>{$('#bk').value=x;ACT.restore()});t.value=''}if(t.id=='impF'&&t.files[0]){impFile($('#impT').value,t.files[0]);t.value=''}
  if(t.id=='disCol'){S.negocio.color=t.value;render(true)}
  if(t.id=='meSel'){S.user=t.value;save();close();render();toast('Ahora usás el sistema como '+me().nombre+' ('+me().rol+')')}});
 document.addEventListener('input',ev=>{const t=ev.target;
