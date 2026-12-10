@@ -158,7 +158,7 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 .res a,.res button{display:flex;width:100%;text-align:left;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:9px;background:none;cursor:pointer;color:inherit}
 .res button:hover,.res button.sel{background:var(--ac2)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
-#toast.on{opacity:1}
+#toast.on{opacity:1}.sysav{display:flex;gap:12px;align-items:flex-start;background:var(--ac2);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:14px}.sysav.imp{background:color-mix(in srgb,#d97706 12%,var(--pn));border-color:color-mix(in srgb,#d97706 45%,transparent)}.sysav small{display:block;color:var(--mu);font-size:12px;margin-top:2px}.sysav svg{color:var(--ac)}.sysav.imp svg{color:#d97706}
 .rs-top{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:18px;align-items:center;margin-top:14px}.rs-big{border-radius:14px;padding:16px 18px;background:color-mix(in srgb,var(--c) 10%,var(--pn));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}.rs-big span{font-weight:700;color:var(--mu);font-size:14px}.rs-big b{display:block;font-size:34px;line-height:1.15;color:var(--c);letter-spacing:-.02em}.rs-big small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
 .rs-bar{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--ln)}.rs-bar i{display:block;height:100%}
 .rs-t{border:1px solid var(--ln);border-radius:12px;overflow:hidden}.rs-r{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--ln);align-items:center}.rs-r:last-child{border-bottom:0}.rs-r b{white-space:nowrap;flex:none}.rs-r small{display:block;color:var(--mu);font-size:12px;font-weight:500}.rs-r span{font-weight:600}.rs-r.b{background:var(--ac2)}.rs-r.b b,.rs-r.b span{font-weight:800;font-size:16px}
@@ -434,7 +434,7 @@ const hdr=()=>`<div class="hdr"><button class="btn kbtn" data-act="pal">${ic('se
 const demoBar=()=>offBanner()+planBanner()+(S.demo?`<div class="demo"><span>Estás viendo <b>datos de ejemplo</b>. Probá todo con tranquilidad.</span>${me().rol=='Administrador'?'<button class="btn s p" data-act="limpiar">Borrar ejemplos y empezar</button>':''}</div>`:'');
 
 function render(keep){view=(location.hash.slice(1)||'panel');if(!VIEWS[view])view='panel';if(!can(view))view='panel';nav();
- $('#main').innerHTML=hdr()+demoBar()+VIEWS[view]();
+ $('#main').innerHTML=hdr()+demoBar()+sysAvBar()+VIEWS[view]();
  if(view=='ordenes')ordBody();else if(view=='ventas')posBody();else if(view=='seguimiento')portalDraw();else if(view=='servicios')svDraw();else if(ENT[view])entTable(view);else if(view=='dueno'&&SUPER){saLoad();loadSaPagos()}else if(view=='plan')loadPagos();else if(view=='config'&&cfgT=='actividad')loadAct();else if(view=='config'&&cfgT=='datos'&&CLOUD)loadResp();if(view=='panel'&&CLOUD)bkSt();else if(view=='config'&&cfgT=='usuarios'){if(CLOUD)loadInv();else entTable('usuarios')}
  icons();if(!keep)window.scrollTo(0,0)}
 
@@ -1098,7 +1098,7 @@ async function enter(user,extra){UID=user.id;showLoading('Conectando con tu tall
   if(!S.negocio.portal||/Estado\/\?o=$/.test(S.negocio.portal)||(/^https:\/\/systeminformatica\.github\.io\/gestion\/seguimiento\.html\?o=$/.test(S.negocio.portal)&&!/github\.io$/.test(location.hostname)&&location.protocol=='https:'))S.negocio.portal=BASE+'seguimiento.html?o=';
   $('#auth').style.display='none';$('.app').style.display='';meBox();render();subscribe();setInterval(poll,60000);setTimeout(poll,1500);
   SNAP['cfg/main']=SNAP['cfg/main']?JSON.stringify(cfgObj()):SNAP['cfg/main'];if(!count)save();else saveCache();audit('Ingresó al sistema',navigator.userAgent.match(/(Android|iPhone|iPad|Windows|Mac|Linux)/)?.[0]||'');
-  try{const r=await sb.rpc('es_superadmin');SUPER=!!r.data}catch(e){}await mpEstado();await arcaEstado();setTimeout(iconoLazy,3000);setTimeout(aplicarPagosOrden,2500);if(SUPER)render();
+  try{const r=await sb.rpc('es_superadmin');SUPER=!!r.data}catch(e){}await cargarSistema();await mpEstado();await arcaEstado();setTimeout(iconoLazy,3000);setTimeout(aplicarPagosOrden,2500);if(SUPER)render();
   if(!SUPER&&!planInfo().activo){blockPlan();susVuelta();return pagoVuelta()}
   if(nuevo&&me().rol=='Administrador')cloudSetup();pagoVuelta();susVuelta()}
  catch(e){console.error(e);if(isNet(e)&&offlineEnter())return;showAuth('login','No se pudo conectar con el taller: '+esc(errMsg(e)))}}
@@ -1126,7 +1126,13 @@ const PLANES={
  pro:{n:'Profesional',precio:19900,users:3,ord:0,mods:'*',desc:'Para el taller con mostrador.',items:['Hasta 3 usuarios','Órdenes ilimitadas','Todo lo del plan Básico','Ventas, caja y cierre de caja','Inventario, compras y proveedores','Cuenta corriente y estadísticas'],mp:''},
  taller:{n:'Taller',precio:34900,users:10,ord:0,mods:'*',desc:'Para equipos con varios técnicos.',items:['Hasta 10 usuarios','Todo lo del plan Profesional','Roles y permisos por usuario','Comisiones y productividad por técnico','Soporte prioritario por WhatsApp'],mp:''}
 };
-let SUPER=false,SA=[];
+let SUPER=false,SA=[],SYSAV=[];
+async function cargarSistema(){if(!CLOUD)return;
+ try{const r=await sb.rpc('planes_ver');const d=r.data;if(d)for(const k of Object.keys(PLANES))if(d[k]){const x=d[k];Object.assign(PLANES[k],{n:x.n||PLANES[k].n,precio:Number(x.precio)||PLANES[k].precio,users:Number(x.users)||PLANES[k].users,ord:Number(x.ord)||0,desc:x.desc||PLANES[k].desc,items:Array.isArray(x.items)&&x.items.length?x.items:PLANES[k].items})}}catch(e){}
+ try{const r=await sb.rpc('mis_avisos');SYSAV=r.data||[]}catch(e){SYSAV=[]}}
+const avOk=()=>{try{return JSON.parse(localStorage.getItem('sg_av_ok')||'[]')}catch(e){return []}};
+function sysAvBar(){const ok=avOk(),L=SYSAV.filter(a=>!ok.includes(a.id));if(!L.length)return '';
+ return L.map(a=>`<div class="sysav ${a.tipo=='importante'?'imp':''}" role="status"><div>${ic(a.tipo=='importante'?'alert-triangle':'megaphone','!')}</div><div style="flex:1"><b>${esc(a.titulo)}</b>${a.texto?`<div>${esc(a.texto)}</div>`:''}<small>Aviso de System Gestión</small></div><button class="btn s" data-act="avCerrar" data-id="${esc(a.id)}" aria-label="Cerrar aviso">Entendido</button></div>`).join('')}
 const APP_URL=location.origin+location.pathname;
 const dDiff=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split('-').map(Number);const h=new Date();return Math.round((new Date(y,m-1,d)-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/864e5)};
 const addM=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1+n,d))};
@@ -1187,7 +1193,7 @@ function planBanner(){if(!CLOUD||SUPER)return '';const pi=planInfo();if(pi.dias=
 /* ---------- Panel del dueño del sistema ---------- */
 VIEWS.dueno=()=>{if(!CLOUD)return '<div class="top"><h1>Panel del dueño</h1></div><p>Disponible en la versión en la nube.</p>';
  if(!SUPER)return `<div class="top"><h1>Panel del dueño del sistema</h1></div><div class="box"><p>Desde acá vas a ver todos los talleres registrados y activar sus planes cuando te paguen. Solo se puede activar una vez, por el dueño del sistema.</p><button class="btn p" data-act="saClaim">Activar como dueño del sistema</button></div>`;
- return `<div class="top"><div><h1>Mis clientes</h1><div class="sub">Talleres que usan System Gestión</div></div><button class="btn" data-act="saLoad">Actualizar</button></div><div id="saK"></div><details class="box"><summary><b>Pagos recibidos por Mercado Pago</b></summary><div id="saPg" style="margin-top:10px"><p class="mu">Cargando…</p></div></details><div class="row" style="margin-bottom:12px"><input id="qSA" placeholder="Buscar taller, email o teléfono…" style="max-width:360px"></div><div id="saT"><p class="mu">Cargando…</p></div>`};
+ return `<div class="top"><div><h1>Mis clientes</h1><div class="sub">Talleres que usan System Gestión</div></div><div class="row"><a class="btn p" href="admin.html" target="_blank" rel="noopener">${ic('shield-check','')} Abrir panel de administración</a><button class="btn" data-act="saLoad">Actualizar</button></div></div><div id="saK"></div><details class="box"><summary><b>Pagos recibidos por Mercado Pago</b></summary><div id="saPg" style="margin-top:10px"><p class="mu">Cargando…</p></div></details><div class="row" style="margin-bottom:12px"><input id="qSA" placeholder="Buscar taller, email o teléfono…" style="max-width:360px"></div><div id="saT"><p class="mu">Cargando…</p></div>`};
 async function saLoad(){const T=$('#saT');if(!T)return;const {data,error}=await sb.rpc('sa_talleres');if(error){T.innerHTML='<p class="mu">'+esc(errMsg(error))+'</p>';return}SA=data||[];saDraw()}
 function saDraw(){const q=($('#qSA')?.value||'').toLowerCase(),R=SA.map(t=>Object.assign({pi:planInfo(t)},t));
  const prueba=R.filter(t=>t.pi.k=='prueba'&&t.pi.activo),pagos=R.filter(t=>PLANES[t.pi.k]&&t.pi.activo),venc=R.filter(t=>!t.pi.activo);
@@ -1779,7 +1785,7 @@ const ACT={
  falla:(d,a)=>{let P=fallaParts();const f=d.f;if(fallaTiene(f))P=P.filter(x=>x.toLowerCase()!=f.toLowerCase());else P.push(f);D.falla=P.join(', ');$('#o_falla').value=D.falla;a.classList.toggle('sel')},
  garOn:d=>{D.garantia=d.c;$('#garB').innerHTML=garInner();toast('Se abrirá como orden de garantía')},garOff:()=>{D.garantia='';$('#garB').innerHTML=garInner()},
  sigClr:()=>{const c=$('#sigC');if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);c._cb&&c._cb('')},
- prt:d=>prt(d),resCfg:()=>resCfgModal(),resXls:()=>resXls(),resCfgOk:()=>{const v=id=>Math.max(0,parseFloat(String($(id).value).replace(',','.'))||0);S.negocio.res={tarj:v('#rc_t'),mp:v('#rc_m'),impFijo:v('#rc_f'),impPct:v('#rc_p')};save();close();render();toast('Guardado')},shrGo:async()=>{try{await navigator.share({files:[SHR.file],text:SHR.o.msg});close()}catch(e){if(e.name!='AbortError'){close();shrDl();window.open(wa(SHR.o.tel,SHR.o.msg),'_blank')}}},shrDl:()=>shrDl(),
+ prt:d=>prt(d),avCerrar:d=>{try{localStorage.setItem('sg_av_ok',JSON.stringify([...avOk(),d.id].slice(-50)))}catch(e){}render(true)},resCfg:()=>resCfgModal(),resXls:()=>resXls(),resCfgOk:()=>{const v=id=>Math.max(0,parseFloat(String($(id).value).replace(',','.'))||0);S.negocio.res={tarj:v('#rc_t'),mp:v('#rc_m'),impFijo:v('#rc_f'),impPct:v('#rc_p')};save();close();render();toast('Guardado')},shrGo:async()=>{try{await navigator.share({files:[SHR.file],text:SHR.o.msg});close()}catch(e){if(e.name!='AbortError'){close();shrDl();window.open(wa(SHR.o.tel,SHR.o.msg),'_blank')}}},shrDl:()=>shrDl(),
  shO:d=>{const o=S.ordenes.find(x=>x.id==d.id),q=qrData(),qi=q?`<img src="${q}" style="width:28mm" alt="">`:'',nm=String(o.cliente||'').split(' ')[0];
   shareDoc({tel:o.tel,txt:ticketTxt(o,d.t),msg:`Hola ${nm}, te envío ${d.t=='entrega'?'el recibo de entrega':'la orden de ingreso'} ${o.cod} de ${S.negocio.nombre}.${portalLink(o)?' Podés seguir tu equipo acá: '+portalLink(o):''}`,name:fileName((d.t=='entrega'?'Recibo ':'Orden ')+o.cod),img:()=>tkDoc(o,d.t,qi,'72mm',1),a4:()=>pdDoc(o,d.t,qi,'cliente')})},
  shV:d=>{const v=S.ventas.find(x=>x.id==d.id);shareDoc({tel:v.tel,txt:vTxt(v),msg:`Hola${v.cliente?' '+String(v.cliente).split(' ')[0]:''}, te envío el comprobante de tu compra N° ${v.nro} en ${S.negocio.nombre}. ¡Gracias!`,name:fileName('Ticket '+v.nro),img:()=>tkVenta(v,'72mm'),a4:()=>pdVenta(v)})},

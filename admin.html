@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración · System Gestión</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--pn:#fff;--ink:#151820;--mu:#646c7b;--ln:#e3e6ec;--ac:#2f6bff;--ac2:#e8efff;--ok:#16a34a;--al:#dc2626;--wa:#d97706}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;border:1px solid var(--ln);background:#fff;border-radius:10px;padding:9px 11px}
+textarea{min-height:90px;resize:vertical}label{display:block;font-weight:700;font-size:13px;margin:0 0 4px;color:var(--mu)}
+.btn{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.d{color:var(--al)}.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}.btn.s{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:default}
+header{background:#0d1633;color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header img{width:38px;height:38px;border-radius:10px}header b{font-size:17px}header .sp{flex:1}header small{opacity:.7}
+header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:14px 22px 0;max-width:1240px;margin:0 auto}
+nav button{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:7px 16px;font-weight:700;cursor:pointer}nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:16px 22px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}.mu{color:var(--mu)}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px}.card .n{font-size:24px;font-weight:800}.card .l{color:var(--mu);font-size:13px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sb{justify-content:space-between}.end{justify-content:flex-end}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;background:var(--pn)}th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:10px 12px;border-bottom:1px solid var(--ln)}
+td{padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}tr:last-child td{border-bottom:0}
+.tw{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:auto}
+.pill{display:inline-block;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+#md{position:fixed;inset:0;background:rgba(10,15,30,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}#md.on{display:flex}
+#md>div{background:#fff;border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;z-index:30;pointer-events:none}#toast.on{opacity:1}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:28px;text-align:center}
+.login img{width:64px;height:64px;border-radius:16px}.login form{text-align:left;display:grid;gap:10px;margin-top:16px}
+.plan{border:1px solid var(--ln);border-radius:14px;padding:14px}
+@media(max-width:700px){header{padding:10px 14px}nav,main{padding-left:14px;padding-right:14px}
+ table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--ln);padding:6px 0}table.stack td{display:block;border:0;padding:4px 12px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><img src="icon-192.png" alt=""><p class="mu">Cargando…</p></div></div>
+<div id="md"><div id="mdc"></div></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script>window.SG_CLOUD={url:"https://iowqbtpqlbytoabbohnh.supabase.co",key:"sb_publishable_KtA65R8o7yYHa4rhfMBizw_N6dCrJ05"}</script>
+<script>
+{
+const C=window.SG_CLOUD,sb=supabase.createClient(C.url,C.key);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(Number(n)||0).toLocaleString('es-AR');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),hoy=()=>ymd(new Date());
+const fd=s=>{if(!s)return '—';const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+y};
+const dDiff=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split('-').map(Number),h=new Date();return Math.round((new Date(y,m-1,d)-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/864e5)};
+const addM=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1+n,d))},addD=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const wa=(t,msg)=>'https://wa.me/'+(String(t).replace(/\D/g,'').replace(/^0/,'').replace(/^(?!54)/,'54'))+'?text='+encodeURIComponent(msg);
+const errMsg=e=>{const m=String(e&&(e.message||e)||'');if(/Sin permiso/.test(m))return 'No tenés permiso de dueño del sistema.';if(/does not exist|Could not find the function/i.test(m))return 'Falta ejecutar actualizacion-admin.sql en Supabase.';return m};
+let T=[],U=[],PG=[],AV=[],PL=null,tab=(location.hash||'#resumen').slice(1),fT={q:'',f:'todos'},fU={taller:'',q:''},ME=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)};
+const modal=h=>{$('#mdc').innerHTML=h;$('#md').classList.add('on')},close=()=>$('#md').classList.remove('on');
+const DEFP={basico:{n:'Básico',precio:9900},pro:{n:'Profesional',precio:19900},taller:{n:'Taller',precio:34900}};
+const plan=k=>(PL&&PL[k])||DEFP[k];
+function info(t){const p=t.plan||'prueba';
+ if(p=='prueba'){const d=dDiff(t.prueba_hasta);return {k:p,n:'Prueba gratis',activo:d==null||d>=0,dias:d,hasta:t.prueba_hasta,c:'#d97706'}}
+ if(p=='suspendido')return {k:p,n:'Suspendido',activo:false,dias:null,c:'var(--al)'};
+ const d=dDiff(t.plan_hasta),a=d==null||d>=-3;return {k:p,n:plan(p)?plan(p).n:p,activo:a,dias:d,hasta:t.plan_hasta,c:a?'var(--ok)':'var(--al)'}}
+
+/* ---------- ingreso ---------- */
+async function start(){const {data:{session}}=await sb.auth.getSession();if(!session)return login();ME=session.user;
+ const {data:ok,error}=await sb.rpc('es_superadmin');
+ if(error||!ok)return login(error?errMsg(error):'Tu cuenta ('+esc(ME.email)+') no es la del dueño del sistema.');
+ shell();await cargar();}
+function login(msg){$('#app').innerHTML=`<div class="login"><img src="icon-192.png" alt=""><h1 style="margin-top:10px">Administración</h1><p class="mu" style="margin:0">System Gestión · solo para el dueño del sistema</p>
+ ${msg?`<p style="color:var(--al);font-weight:700">${msg}</p>`:''}
+ <form id="fL"><div><label for="lE">Email</label><input id="lE" type="email" autocomplete="username" required></div><div><label for="lP">Contraseña</label><input id="lP" type="password" autocomplete="current-password" required></div><button class="btn p" style="justify-content:center">Ingresar</button>${ME?'<button type="button" class="btn" data-a="salir" style="justify-content:center">Usar otra cuenta</button>':''}</form></div>`;
+ $('#fL').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.p');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('#lE').value.trim(),password:$('#lP').value});if(error){b.disabled=false;return toast(/Invalid login/i.test(error.message)?'Email o contraseña incorrectos':error.message)}start()}}
+function shell(){$('#app').innerHTML=`<header><img src="icon-192.png" alt=""><div><b>Panel de administración</b><br><small>System Gestión · ${esc(ME.email)}</small></div><span class="sp"></span><a class="btn s" href="app.html">Ir a mi taller</a><button class="btn s" data-a="recargar">Actualizar</button><button class="btn s" data-a="salir">Salir</button></header>
+ <nav>${[['resumen','Resumen'],['talleres','Talleres'],['usuarios','Usuarios'],['pagos','Pagos'],['planes','Planes y precios'],['avisos','Avisos']].map(([k,t])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${t}</button>`).join('')}</nav><main id="mn"><p class="mu">Cargando…</p></main>`}
+async function cargar(){const r=await Promise.all([sb.rpc('sa_talleres'),sb.rpc('sa_usuarios',{p_taller:null}),sb.rpc('sa_pagos'),sb.rpc('sa_avisos'),sb.rpc('planes_ver')]);
+ const e=r.find(x=>x.error);if(e)toast(errMsg(e.error));
+ T=r[0].data||[];U=r[1].data||[];PG=r[2].data||[];AV=r[3].data||[];PL=r[4].data||null;draw()}
+function draw(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));$('#mn').innerHTML=(V[tab]||V.resumen)()}
+
+/* ---------- vistas ---------- */
+const V={};
+V.resumen=()=>{const R=T.map(t=>({t,i:info(t)})),pr=R.filter(x=>x.i.k=='prueba'&&x.i.activo),pa=R.filter(x=>plan(x.i.k)&&x.i.k!='prueba'&&x.i.activo),ve=R.filter(x=>!x.i.activo),pronto=R.filter(x=>x.i.activo&&x.i.dias!=null&&x.i.dias<=7).sort((a,b)=>a.i.dias-b.i.dias);
+ const mrr=pa.reduce((a,x)=>a+Number(plan(x.i.k).precio||0),0),mes=hoy().slice(0,7),cob=PG.filter(p=>p.estado=='approved'&&String(p.fecha).startsWith(mes)).reduce((a,p)=>a+Number(p.monto),0);
+ return `<h1>Resumen</h1><p class="mu" style="margin-top:0">Cómo viene tu negocio de System Gestión.</p>
+ <div class="cards"><div class="card"><div class="n">${T.length}</div><div class="l">Talleres registrados</div></div><div class="card"><div class="n" style="color:var(--ok)">${pa.length}</div><div class="l">Pagando</div></div><div class="card"><div class="n" style="color:#d97706">${pr.length}</div><div class="l">En prueba gratis</div></div><div class="card"><div class="n" style="color:${ve.length?'var(--al)':'inherit'}">${ve.length}</div><div class="l">Vencidos o suspendidos</div></div><div class="card"><div class="n">${money(mrr)}</div><div class="l">Ingreso mensual estimado</div></div><div class="card"><div class="n">${money(cob)}</div><div class="l">Cobrado este mes por Mercado Pago</div></div><div class="card"><div class="n">${U.length}</div><div class="l">Usuarios en total</div></div></div>
+ <div class="box"><h2>Vencen en los próximos 7 días</h2>${pronto.length?`<table class="stack"><tbody>${pronto.map(({t,i})=>`<tr><td><b>${esc(t.nombre)}</b><div class="mu">${esc(t.admin_nombre||'')} · ${esc(t.telefono||'')}</div></td><td><span class="pill" style="background:${i.c}">${esc(i.n)}</span></td><td>${i.dias==0?'Vence hoy':'Vence en '+i.dias+' día(s)'} · ${fd(i.hasta)}</td><td style="text-align:right">${t.telefono?`<a class="btn s" target="_blank" rel="noopener" href="${wa(t.telefono,'Hola '+(t.admin_nombre||'')+', te escribo de System Gestión: tu '+(i.k=='prueba'?'prueba gratis':'plan')+' del taller '+t.nombre+' vence el '+fd(i.hasta)+'. ¿Te ayudo a renovarlo?')}">WhatsApp</a>`:''} <button class="btn s p" data-a="activar" data-id="${t.id}">Renovar</button></td></tr>`).join('')}</tbody></table>`:'<p class="mu">Ninguno vence esta semana.</p>'}</div>
+ <div class="box"><h2>Últimas altas</h2>${T.slice(0,5).map(t=>`<div class="row sb" style="padding:6px 0;border-bottom:1px solid var(--ln)"><span><b>${esc(t.nombre)}</b> <span class="mu">· ${esc(t.admin_email||'')}</span></span><span class="mu">${fd(t.creado)}</span></div>`).join('')||'<p class="mu">Todavía no hay talleres.</p>'}</div>`};
+V.talleres=()=>{const q=fT.q.toLowerCase(),L=T.map(t=>({t,i:info(t)})).filter(({t,i})=>(!q||[t.nombre,t.admin_nombre,t.admin_email,t.telefono].join(' ').toLowerCase().includes(q))&&(fT.f=='todos'||(fT.f=='prueba'&&i.k=='prueba'&&i.activo)||(fT.f=='activos'&&i.k!='prueba'&&i.activo)||(fT.f=='vencidos'&&!i.activo)));
+ return `<div class="row sb"><div><h1>Talleres</h1><p class="mu" style="margin-top:0">${T.length} registrados</p></div></div>
+ <div class="row" style="margin-bottom:12px"><input id="qT" placeholder="Buscar taller, dueño, email o teléfono…" value="${esc(fT.q)}" style="max-width:380px"><select id="fF" style="width:auto">${[['todos','Todos'],['activos','Pagando'],['prueba','En prueba'],['vencidos','Vencidos o suspendidos']].map(([k,t])=>`<option value="${k}" ${fT.f==k?'selected':''}>${t}</option>`).join('')}</select></div>
+ <div class="tw">${L.length?`<table class="stack"><thead><tr><th>Taller</th><th>Plan</th><th>Uso</th><th></th></tr></thead><tbody>${L.map(({t,i})=>`<tr><td><b>${esc(t.nombre)}</b><div class="mu">${esc(t.admin_nombre||'')} · ${esc(t.admin_email||'')}</div>${t.telefono?`<div class="mu">${esc(t.telefono)}</div>`:''}<div class="mu">Alta: ${fd(t.creado)}</div>${t.notas?`<div style="margin-top:4px;font-size:13px">📝 ${esc(t.notas)}</div>`:''}</td>
+  <td><span class="pill" style="background:${i.c}">${esc(i.n)}</span><div class="mu" style="font-size:13px">${i.dias==null?'':i.dias>=0?'Vence en '+i.dias+' día(s) · '+fd(i.hasta):'Venció el '+fd(i.hasta)}</div></td>
+  <td class="mu" style="font-size:13px">${t.usuarios} usuario(s)<br>${t.ordenes} órdenes<br>Último uso: ${t.ultima_actividad?fd(t.ultima_actividad):'—'}</td>
+  <td><div class="row end"><button class="btn s p" data-a="activar" data-id="${t.id}">${i.k=='suspendido'?'Reactivar':'Activar o renovar'}</button><button class="btn s" data-a="trial" data-id="${t.id}">+7 días de prueba</button><button class="btn s" data-a="nota" data-id="${t.id}">Nota</button><button class="btn s" data-a="verU" data-id="${t.id}">Usuarios</button>${t.telefono?`<a class="btn s" target="_blank" rel="noopener" href="${wa(t.telefono,'Hola '+(t.admin_nombre||'')+', te escribo de System Gestión por tu taller '+t.nombre+'.')}">WhatsApp</a>`:''}${i.k!='suspendido'?`<button class="btn s d" data-a="susp" data-id="${t.id}">Suspender</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay talleres con ese filtro.</div>'}</div>`};
+V.usuarios=()=>{const q=fU.q.toLowerCase(),L=U.filter(u=>(!fU.taller||u.taller_id==fU.taller)&&(!q||[u.nombre,u.email,u.taller].join(' ').toLowerCase().includes(q)));
+ return `<h1>Usuarios</h1><p class="mu" style="margin-top:0">Todas las personas que usan System Gestión. Podés cambiarles la contraseña o bloquearles el acceso.</p>
+ <div class="row" style="margin-bottom:12px"><select id="fUt" style="width:auto;max-width:300px"><option value="">Todos los talleres</option>${T.map(t=>`<option value="${t.id}" ${fU.taller==t.id?'selected':''}>${esc(t.nombre)}</option>`).join('')}</select><input id="qU" placeholder="Buscar nombre o email…" value="${esc(fU.q)}" style="max-width:300px"></div>
+ <div class="tw">${L.length?`<table class="stack"><thead><tr><th>Persona</th><th>Taller</th><th>Rol</th><th>Último ingreso</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td><b>${esc(u.nombre)}</b><div class="mu">${esc(u.email||'')}</div></td><td>${esc(u.taller)}</td><td>${esc(u.rol)}</td><td class="mu">${u.ultimo_ingreso?fd(u.ultimo_ingreso):'Nunca'}${u.bloqueado?'<br><span class="pill" style="background:var(--al)">Bloqueado</span>':''}</td>
+  <td><div class="row end"><button class="btn s" data-a="clave" data-id="${u.id}">Cambiar contraseña</button>${u.id==ME.id?'':u.bloqueado?`<button class="btn s g" data-a="bloq" data-id="${u.id}" data-v="0">Desbloquear</button>`:`<button class="btn s d" data-a="bloq" data-id="${u.id}" data-v="1">Bloquear</button>`}</div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay usuarios con esa búsqueda.</div>'}</div>`};
+V.pagos=()=>`<h1>Pagos</h1><p class="mu" style="margin-top:0">Pagos de planes recibidos por Mercado Pago (últimos 200).</p><div class="tw">${PG.length?`<table class="stack"><thead><tr><th>Fecha</th><th>Taller</th><th>Plan</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${PG.map(p=>`<tr><td>${fd(p.fecha)}</td><td>${esc(p.taller||'—')}</td><td>${esc(plan(p.plan)?plan(p.plan).n:p.plan)} · ${p.meses} mes(es)</td><td><b>${money(p.monto)}</b></td><td>${p.estado=='approved'?(p.aplicado?'<span class="pill" style="background:var(--ok)">Aprobado y aplicado</span>':'<span class="pill" style="background:var(--wa)">Aprobado sin aplicar</span>'):`<span class="pill" style="background:#64748b">${esc(p.estado)}</span>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no hay pagos.</div>'}</div>`;
+V.planes=()=>{if(!PL)return `<h1>Planes y precios</h1><div class="box"><p>Para editar los planes, ejecutá <b>actualizacion-admin.sql</b> en Supabase → SQL Editor.</p></div>`;
+ return `<h1>Planes y precios</h1><p class="mu" style="margin-top:0">Lo que cambies acá se ve al instante en la página de venta, en "Mi plan" de cada taller y en los cobros de Mercado Pago.</p>
+ <div class="fg" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${['basico','pro','taller'].map(k=>{const p=PL[k]||{};return `<div class="plan box" style="margin:0"><div class="fg" style="grid-template-columns:1fr 1fr">
+  <div class="full"><label for="pn_${k}">Nombre</label><input id="pn_${k}" value="${esc(p.n)}"></div>
+  <div><label for="pp_${k}">Precio por mes ($)</label><input id="pp_${k}" value="${Number(p.precio)||0}" inputmode="numeric"></div>
+  <div><label for="pu_${k}">Usuarios</label><input id="pu_${k}" value="${Number(p.users)||1}" inputmode="numeric"></div>
+  <div class="full"><label for="po_${k}">Órdenes por mes <span class="mu">(0 = ilimitadas)</span></label><input id="po_${k}" value="${Number(p.ord)||0}" inputmode="numeric"></div>
+  <div class="full"><label for="pd_${k}">Descripción corta</label><input id="pd_${k}" value="${esc(p.desc)}"></div>
+  <div class="full"><label for="pi_${k}">Qué incluye <span class="mu">(uno por línea)</span></label><textarea id="pi_${k}" style="min-height:140px">${esc((p.items||[]).join('\n'))}</textarea></div></div></div>`}).join('')}</div>
+ <div class="box" style="margin-top:14px"><p class="mu" style="margin-top:0">Importante: los talleres que ya tienen <b>débito automático</b> siguen pagando el precio con el que se suscribieron hasta que lo renueven. Los links de pago que se crearon antes del cambio se aceptan con su precio original.</p><div class="row end"><button class="btn p" data-a="guardarPlanes">Guardar planes y precios</button></div></div>`};
+V.avisos=()=>`<h1>Avisos a los talleres</h1><p class="mu" style="margin-top:0">El aviso aparece arriba de todo en el sistema de cada taller hasta que lo cierren o hasta la fecha que elijas.</p>
+ <div class="box"><h2>Nuevo aviso</h2><div class="fg"><div><label for="aP">Para</label><select id="aP"><option value="">Todos los talleres</option>${T.map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('')}</select></div><div><label for="aT">Tipo</label><select id="aT"><option value="info">Novedad (azul)</option><option value="importante">Importante (naranja)</option></select></div><div><label for="aH">Mostrar hasta <span class="mu">(opcional)</span></label><input id="aH" type="date" min="${hoy()}"></div>
+ <div class="full"><label for="aTi">Título</label><input id="aTi" placeholder="Ej.: Mantenimiento programado"></div><div class="full"><label for="aTx">Mensaje</label><textarea id="aTx" placeholder="Ej.: El domingo de 2 a 3 de la mañana el sistema puede estar lento."></textarea></div></div>
+ <div class="row end" style="margin-top:12px"><button class="btn p" data-a="aviso">Publicar aviso</button></div></div>
+ <div class="tw">${AV.length?`<table class="stack"><thead><tr><th>Aviso</th><th>Para</th><th>Hasta</th><th></th></tr></thead><tbody>${AV.map(a=>`<tr><td><span class="pill" style="background:${a.tipo=='importante'?'var(--wa)':'var(--ac)'}">${a.tipo=='importante'?'Importante':'Novedad'}</span> <b>${esc(a.titulo)}</b><div class="mu">${esc(a.texto)}</div><div class="mu" style="font-size:12px">Publicado el ${fd(a.creado)}</div></td><td>${esc(a.taller||'Todos')}</td><td>${a.hasta?fd(a.hasta)+(dDiff(a.hasta)<0?' <span class="mu">(vencido)</span>':''):'Sin vencimiento'}</td><td><button class="btn s d" data-a="avBorrar" data-id="${a.id}">Borrar</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No publicaste avisos.</div>'}</div>`;
+
+/* ---------- acciones ---------- */
+async function rpc(f,a,ok){const {error}=await sb.rpc(f,a);if(error){toast(errMsg(error));return false}if(ok)toast(ok);return true}
+async function fn(body){const {data,error}=await sb.functions.invoke('usuarios',{body});if(error){let m='';try{m=(await error.context.json()).error}catch(_){}throw new Error(m||'Falta instalar la función "usuarios" en Supabase')}if(data&&data.error)throw new Error(data.error);return data}
+const A={
+ salir:async()=>{await sb.auth.signOut();ME=null;login()},recargar:()=>cargar().then(()=>toast('Actualizado')),close,
+ activar:d=>{const t=T.find(x=>x.id==d.id),cur=['basico','pro','taller'].includes(t.plan)?t.plan:'pro';
+  modal(`<div class="mh"><h2 style="margin:0">Activar plan · ${esc(t.nombre)}</h2><button class="btn" data-a="close">Cancelar</button></div><div class="fg"><div><label for="mP">Plan</label><select id="mP">${['basico','pro','taller'].map(k=>`<option value="${k}" ${k==cur?'selected':''}>${esc(plan(k).n)} · ${money(plan(k).precio)}/mes</option>`).join('')}</select></div><div><label for="mM">Meses pagados</label><select id="mM"><option>1</option><option>3</option><option>6</option><option>12</option></select></div><div class="full"><label for="mN">Nota (opcional)</label><input id="mN" placeholder="Ej.: pagó por transferencia el ${fd(hoy())}"></div></div><p class="mu" id="mH"></p><div class="row end"><button class="btn g" data-a="activarOk" data-id="${t.id}">Confirmar</button></div>`);hasta()},
+ activarOk:async d=>{const t=T.find(x=>x.id==d.id);if(await rpc('sa_plan',{p_taller:t.id,p_plan:$('#mP').value,p_hasta:hasta(),p_notas:$('#mN').value.trim()||null},'Plan activado')){close();cargar()}},
+ trial:async d=>{const t=T.find(x=>x.id==d.id),base=t.prueba_hasta&&String(t.prueba_hasta).slice(0,10)>hoy()?String(t.prueba_hasta).slice(0,10):hoy();if(await rpc('sa_plan',{p_taller:t.id,p_plan:'prueba',p_hasta:addD(base,7),p_notas:null},'Prueba extendida hasta el '+fd(addD(base,7))))cargar()},
+ susp:d=>{const t=T.find(x=>x.id==d.id);modal(`<div class="mh"><h2 style="margin:0">Suspender ${esc(t.nombre)}</h2><button class="btn" data-a="close">Cancelar</button></div><p>El taller no va a poder usar el sistema hasta que lo reactives. <b>Sus datos no se borran.</b></p><div class="row end"><button class="btn d" data-a="suspOk" data-id="${t.id}">Suspender</button></div>`)},
+ suspOk:async d=>{if(await rpc('sa_plan',{p_taller:d.id,p_plan:'suspendido',p_hasta:null,p_notas:null},'Taller suspendido')){close();cargar()}},
+ nota:d=>{const t=T.find(x=>x.id==d.id);modal(`<div class="mh"><h2 style="margin:0">Nota · ${esc(t.nombre)}</h2><button class="btn" data-a="close">Cancelar</button></div><label for="nN">Nota interna (solo la ves vos)</label><textarea id="nN">${esc(t.notas||'')}</textarea><div class="row end" style="margin-top:12px"><button class="btn p" data-a="notaOk" data-id="${t.id}">Guardar</button></div>`)},
+ notaOk:async d=>{const t=T.find(x=>x.id==d.id),i=info(t);if(await rpc('sa_plan',{p_taller:t.id,p_plan:t.plan||'prueba',p_hasta:i.hasta?String(i.hasta).slice(0,10):null,p_notas:$('#nN').value.trim()},'Nota guardada')){close();cargar()}},
+ verU:d=>{fU.taller=d.id;fU.q='';tab='usuarios';location.hash='usuarios';draw()},
+ clave:d=>{const u=U.find(x=>x.id==d.id);modal(`<div class="mh"><h2 style="margin:0">Contraseña de ${esc(u.nombre)}</h2><button class="btn" data-a="close">Cancelar</button></div><p class="mu">${esc(u.email)} · ${esc(u.taller)}</p><label for="cP">Contraseña nueva (mínimo 6)</label><input id="cP" type="text" autocomplete="new-password"><p class="mu" style="font-size:13px">Después pasale la contraseña a la persona por WhatsApp o en persona.</p><div class="row end"><button class="btn p" data-a="claveOk" data-id="${u.id}">Guardar</button></div>`)},
+ claveOk:async d=>{const p=$('#cP').value;if(p.length<6)return toast('Mínimo 6 caracteres');try{await fn({accion:'sa_clave',id:d.id,password:p});close();toast('Contraseña cambiada')}catch(e){toast(e.message)}},
+ bloq:d=>{const u=U.find(x=>x.id==d.id),b=d.v=='1';modal(`<div class="mh"><h2 style="margin:0">${b?'Bloquear':'Desbloquear'} a ${esc(u.nombre)}</h2><button class="btn" data-a="close">Cancelar</button></div><p>${b?'La persona no va a poder ingresar al sistema hasta que la desbloquees. Sus datos no se borran.':'La persona va a poder volver a ingresar con su contraseña.'}</p><div class="row end"><button class="btn ${b?'d':'g'}" data-a="bloqOk" data-id="${u.id}" data-v="${d.v}">${b?'Bloquear':'Desbloquear'}</button></div>`)},
+ bloqOk:async d=>{try{await fn({accion:'sa_bloquear',id:d.id,bloquear:d.v=='1'});close();toast(d.v=='1'?'Usuario bloqueado':'Usuario desbloqueado');cargar()}catch(e){toast(e.message)}},
+ guardarPlanes:async()=>{const n=k=>Number(String($('#'+k).value).replace(/\D/g,''))||0,P={};
+  for(const k of ['basico','pro','taller'])P[k]={n:$('#pn_'+k).value.trim(),precio:n('pp_'+k),users:Math.max(1,n('pu_'+k)),ord:n('po_'+k),desc:$('#pd_'+k).value.trim(),items:$('#pi_'+k).value.split('\n').map(s=>s.trim()).filter(Boolean)};
+  if(await rpc('sa_planes_guardar',{p:P},'Planes y precios guardados'))cargar()},
+ aviso:async()=>{const ti=$('#aTi').value.trim();if(!ti)return toast('Poné un título');if(await rpc('sa_aviso_guardar',{p_taller:$('#aP').value||null,p_titulo:ti,p_texto:$('#aTx').value.trim(),p_tipo:$('#aT').value,p_hasta:$('#aH').value||null},'Aviso publicado'))cargar()},
+ avBorrar:async d=>{if(await rpc('sa_aviso_borrar',{p_id:d.id},'Aviso borrado'))cargar()}};
+function hasta(){const t=T.find(x=>x.id==$('[data-a=activarOk]').dataset.id),p=$('#mP').value,m=+$('#mM').value,base=t.plan==p&&t.plan_hasta&&String(t.plan_hasta).slice(0,10)>hoy()?String(t.plan_hasta).slice(0,10):hoy(),h=addM(base,m);$('#mH').textContent='Queda activo hasta el '+fd(h)+(base!=hoy()?' (se suma al vencimiento actual).':'.');return h}
+
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;location.hash=tab;return draw()}
+ const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b.dataset)}
+ if(e.target.id=='md')close()});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id=='qT'){fT.q=e.target.value;const p=e.target.selectionStart;draw();const n=$('#qT');n.focus();n.setSelectionRange(p,p)}
+ if(id=='qU'){fU.q=e.target.value;const p=e.target.selectionStart;draw();const n=$('#qU');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id=='fF'){fT.f=e.target.value;draw()}if(id=='fUt'){fU.taller=e.target.value;draw()}if(id=='mP'||id=='mM')hasta()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+start();
+}
+</script>
+</body>
+</html>
