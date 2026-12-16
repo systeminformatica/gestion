@@ -474,6 +474,7 @@ const fd=s=>{if(!s)return '';const [y,m,d]=s.slice(0,10).split('-');return d+'/'
 const hora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const money=n=>'$ '+Math.round(+n||0).toLocaleString('es-AR');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const idTs=x=>{const t=parseInt(String(x&&x.id||'').slice(0,8),36);return t>1577836800000&&t<4102444800000?t:0};
 const tok=()=>Math.random().toString(36).slice(2,6).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
 const num=v=>typeof v=='number'?v:(+String(v??'').replace(/\$|\s/g,'').replace(/\./g,'').replace(',','.')||0);
 const wa=(tel,txt)=>'https://wa.me/'+String(tel||'').replace(/\D/g,'')+'?text='+encodeURIComponent(txt||'');
@@ -911,7 +912,7 @@ async function fotos(files){const d=D;if(!d)return;if(d.fotos.length>=8)return t
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.8.1';
+const APP_VER='1.8.2';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1187,6 +1188,7 @@ function cajaQuien(c){const cc=String(c.concepto||'');let o=c.ref&&S.ordenes.fin
  if(v)return {t:'Venta '+v.nro,c:v.cliente||'Consumidor final'};
  const m=/cuenta corriente:\s*(.+)$/i.exec(cc);if(m)return {t:'Cuenta corriente',c:m[1]};return null}
 function cell(e,k,x){const f=ENT[e].f.find(z=>z[0]==k)||[];const v=x[k];
+ if(e=='caja'&&k=='fecha'){const t=idTs(x);return `<td style="white-space:nowrap">${esc(fd(v))}${t&&new Date(t).toLocaleDateString('sv')==String(v).slice(0,10)?`<div class="mu" style="font-size:12.5px">${new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})} h</div>`:''}</td>`}
  if(e=='servicios'&&k=='rep'){const p=x.rep&&S.inventario.find(z=>z.id==x.rep);return `<td>${p?`${esc(p.nombre)}<div class="mu" style="font-size:12.5px">costo ${money(p.costo)} · ganancia ${money(num(x.precio)-num(p.costo))}</div>`:'<span class="mu">—</span>'}</td>`}
  if(e=='caja'&&k=='quien'){const q=cajaQuien(x);return `<td>${q?`<b style="white-space:nowrap">${esc(q.t)}</b><div style="font-size:13px">${esc(q.c)}</div>`:'<span class="mu">—</span>'}</td>`}
  if(k=='saldo'){const s=ccSaldo(x.id);return `<td class="r">${s>0?`<b style="color:var(--al)">${money(s)}</b>`:'—'}</td>`}
@@ -1200,7 +1202,7 @@ function cell(e,k,x){const f=ENT[e].f.find(z=>z[0]==k)||[];const v=x[k];
  return `<td>${k=='nombre'||k=='cliente'?'<b>'+esc(v)+'</b>':esc(v)}</td>`}
 function entTable(e){const E=ENT[e],q=($('#qE')?.value||'').toLowerCase(),tg=e=='usuarios'?$('#tblU'):$('#tbl');if(!tg)return;
  let L=S[e].filter(x=>!q||(Object.values(x).join(' ')+(e=='caja'?' '+Object.values(cajaQuien(x)||{}).join(' '):'')).toLowerCase().includes(q));L=E.sort?[...L].sort(E.sort):[...L].reverse();
- if(e=='caja'||e=='gastos')L.sort((a,b)=>b.fecha.localeCompare(a.fecha));if(e=='caja'&&cajaF!='todo')L=L.filter(c=>origenDe(c)==cajaF);
+ if(e=='caja'||e=='gastos')L.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||idTs(b)-idTs(a));if(e=='caja'&&cajaF!='todo')L=L.filter(c=>origenDe(c)==cajaF);
  const waT=x=>e=='turnos'?`Hola ${x.cliente}, te recordamos tu turno en ${S.negocio.nombre} el ${fd(x.fecha)} a las ${x.hora}.`:e=='presupuestos'?`Hola ${x.cliente}, te pasamos el presupuesto de ${S.negocio.nombre}: ${x.detalle}. Total: ${money(x.monto)}.`:'';
  tg.innerHTML=L.length?`<div class="tw"><table class="stack"><thead><tr>${E.cols.map(k=>`<th class="${(E.f.find(z=>z[0]==k)||[])[2]=='money'||k=='margen'?'r':''}">${esc(lbl(e,k))}</th>`).join('')}<th>Acciones</th></tr></thead><tbody>${L.map(x=>`<tr>${E.cols.map(k=>cell(e,k,x)).join('')}<td><div class="row">
  ${e=='clientes'?`<button class="btn s" data-act="hist" data-id="${x.id}">Historial</button>`:''}${e=='caja'&&x.ref&&S.ordenes.some(o=>o.id==x.ref)?`<button class="btn s" data-act="det" data-id="${x.ref}" title="Este movimiento se maneja desde la orden: ahí podés anular el pago">Ver orden</button>`:e=='caja'&&cajaVenta(x)?(v=>`<button class="btn s" data-act="vTicket" data-id="${v.id}">Ver venta</button>${v.estado=='OK'&&!devM(v)&&vtaOk()&&x.tipo=='Ingreso'?`<button class="btn s d" data-act="anular" data-id="${v.id}">Anular</button>`:v.estado!='OK'&&x.tipo=='Ingreso'?'<span class="mu" style="font-size:12.5px">Venta anulada</span>':''}`)(cajaVenta(x)):`<button class="btn s" data-act="editar" data-e="${e}" data-id="${x.id}">Editar</button>`}
