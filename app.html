@@ -856,7 +856,7 @@ async function fotos(files){const d=D;if(!d)return;if(d.fotos.length>=8)return t
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.7.2';
+const APP_VER='1.7.3';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -2326,7 +2326,7 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.kc');if(!
 document.addEventListener('dragend',e=>{e.target.classList?.remove('drag');$$('.kcol.ov').forEach(x=>x.classList.remove('ov'))});
 document.addEventListener('dragover',e=>{const c=e.target.closest?.('.kcol');if(!c)return;e.preventDefault();$$('.kcol.ov').forEach(x=>x!=c&&x.classList.remove('ov'));c.classList.add('ov')});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('.kcol');if(!c)return;e.preventDefault();c.classList.remove('ov');const o=S.ordenes.find(x=>x.id==e.dataTransfer.getData('text/plain'));if(o&&setEstado(o,c.dataset.col)){ordBody();nav()}});
-$('#mb').addEventListener('click',e=>{if(e.target.id=='mb')close()});
+let mbDown=false;$('#mb').addEventListener('pointerdown',e=>{mbDown=e.target.id=='mb'});$('#mb').addEventListener('click',e=>{if(e.target.id=='mb'&&mbDown)close();mbDown=false});
 window.addEventListener('hashchange',()=>{document.body.classList.remove('drawer');close();render()});
 try{if(localStorage.getItem(K+'_mini'))document.body.classList.add('mini');const th=localStorage.getItem(K+'_th');if(th)document.documentElement.dataset.theme=th}catch(e){}
 window.addEventListener('beforeunload',e=>{if(CLOUD&&SYNC!='ok'){push();e.preventDefault();e.returnValue=''}});
