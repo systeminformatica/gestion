@@ -20,7 +20,7 @@
    LAYOUT: barra lateral colapsable + barra superior con buscador Ctrl+K; en celular menú horizontal */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f4f7,#0f1116);--pn:light-dark(#ffffff,#171a21);--pn2:light-dark(#f6f7f9,#1e222b);
---ln:light-dark(#e1e4ea,#2a2f3a);--ink:light-dark(#151820,#e8ebf0);--mu:light-dark(#5b6372,#9aa3b2);
+--ln:light-dark(#e1e4ea,#2a2f3a);--ink:light-dark(#151820,#e8ebf0);--mu:light-dark(#3f4756,#9aa3b2);
 --ac:#2f6bff;--ac2:light-dark(#e8efff,#1b2747);--al:#f0472a;--ok:#0f9a64;--sh:0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -274,7 +274,7 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 .steps{display:flex;gap:8px;flex-wrap:wrap}.steps span{padding:4px 12px;border-radius:99px;border:1px solid var(--ln);font-weight:700;font-size:13px;color:var(--mu)}.steps .on{border-color:var(--ac);color:var(--ac)}.steps .ok{background:var(--ok);border-color:var(--ok);color:#fff}
 
 /* ===== Estilo Pro (v1.7): Modo Día tipo Stripe / Modo Noche tipo Linear · Inter · índigo ===== */
-:root{--bg:light-dark(#f8fafc,#09090b);--pn:light-dark(#ffffff,#121215);--pn2:light-dark(#f1f5f9,#1c1c21);--ln:light-dark(#e2e8f0,#27272a);--ink:light-dark(#0f172a,#fafafa);--mu:light-dark(#64748b,#a1a1aa);
+:root{--bg:light-dark(#f8fafc,#09090b);--pn:light-dark(#ffffff,#121215);--pn2:light-dark(#f1f5f9,#1c1c21);--ln:light-dark(#e2e8f0,#27272a);--ink:light-dark(#0f172a,#fafafa);--mu:light-dark(#3f4a5c,#a1a1aa);
 --ac:light-dark(#4f46e5,#818cf8);--ac2:light-dark(#eef2ff,#1e1b3a);--acb:#4f46e5;--al:light-dark(#e11d48,#fb7185);--ok:light-dark(#059669,#34d399);
 --sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.08);--mono:'Inter',system-ui,sans-serif}
 body{font:14.5px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -440,6 +440,7 @@ kbd{font-family:var(--mono);border-radius:4px}
 
 /* Tablero: en pantallas medianas y grandes las columnas pasan a otra fila en vez de salirse de la pantalla */
 @media (min-width:601px){.kb{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));overflow-x:visible}.kcol{min-height:120px}.kh>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.hclk{display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:13.5px;margin-right:4px}.htm,.hwx{display:inline-flex;align-items:center;gap:6px}.hclk svg{width:16px;height:16px}.htm b,.hwx b{font-weight:600;font-variant-numeric:tabular-nums}.hwxc{color:var(--mu)}a.hwx{text-decoration:none}@media (max-width:1500px){.hwxc{display:none}}@media (max-width:1300px){#hDate{display:none}}@media (max-width:1180px){.hwx{display:none}}@media (max-width:1100px){.hclk{display:none}}@media (max-width:600px){.hclk{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -601,7 +602,7 @@ function nav(){const b=badges();
  $('#menuB').innerHTML=ic(dr?'x':'menu','≡');$('#menuB').setAttribute('aria-expanded',dr);
  marcaTaller();$('#bizTitle').textContent=CLOUD||S.negocio.logo?S.negocio.nombre:'System Gestión';$('#bizName').textContent=CLOUD||S.negocio.logo?'System Gestión':S.negocio.nombre;$('aside .logo').innerHTML=S.negocio.logo?`<img src="${esc(S.negocio.logo)}" alt="">`:LOGO;$('aside .logo').classList.toggle('sgl',!S.negocio.logo);
  if($('#meSel'))$('#meSel').innerHTML=S.usuarios.map(u=>`<option value="${esc(u.id)}" ${u.id==me().id?'selected':''}>${esc(u.nombre)} · ${esc(u.rol)}</option>`).join('')}
-const hdr=()=>`<div class="hdr"><button class="btn kbtn" data-act="pal">${ic('search','⌕')}<span class="tx2">${innerWidth<900?'Buscar…':'Buscar orden, cliente, IMEI o producto…'}</span><kbd>Ctrl K</kbd></button><div class="row">${CLOUD?`<span id="sync" class="mu" style="white-space:nowrap">${syncLabel()}</span>`:''}${CLOUD&&!standalone?`<button class="btn" id="instB" data-act="instalar" style="${DEFP||isIOS?'':'display:none'}">${ic('download','↓')}<span class="tx2">Instalar app</span></button>`:''}<button class="tsw" data-act="theme" role="switch" title="Modo día / Modo noche" aria-label="Cambiar entre modo día y modo noche"><i><span class="sn">${ic('sun','☀')}</span><span class="mn">${ic('moon','☾')}</span></i></button>${can('ventas')?`<a class="btn hv" href="#ventas">${ic('shopping-cart','$')}<span class="tx2">Vender</span></a>`:''}<button class="btn p" data-act="nuevaOrden">${ic('plus','+')} Nueva orden</button></div></div>`;
+const hdr=()=>`<div class="hdr"><button class="btn kbtn" data-act="pal">${ic('search','⌕')}<span class="tx2">${innerWidth<900?'Buscar…':'Buscar orden, cliente, IMEI o producto…'}</span><kbd>Ctrl K</kbd></button><div class="row">${hClk()}${CLOUD?`<span id="sync" class="mu" style="white-space:nowrap;${SYNC=='err'?'':'display:none'}">${syncLabel()}</span>`:''}${CLOUD&&!standalone?`<button class="btn" id="instB" data-act="instalar" style="${DEFP||isIOS?'':'display:none'}">${ic('download','↓')}<span class="tx2">Instalar app</span></button>`:''}<button class="tsw" data-act="theme" role="switch" title="Modo día / Modo noche" aria-label="Cambiar entre modo día y modo noche"><i><span class="sn">${ic('sun','☀')}</span><span class="mn">${ic('moon','☾')}</span></i></button>${can('ventas')?`<a class="btn hv" href="#ventas">${ic('shopping-cart','$')}<span class="tx2">Vender</span></a>`:''}<button class="btn p" data-act="nuevaOrden">${ic('plus','+')} Nueva orden</button></div></div>`;
 const demoBar=()=>offBanner()+planBanner()+(S.demo?`<div class="demo"><span>Estás viendo <b>datos de ejemplo</b>. Probá todo con tranquilidad.</span>${me().rol=='Administrador'?'<button class="btn s p" data-act="limpiar">Borrar ejemplos y empezar</button>':''}</div>`:'');
 
 function render(keep){view=(location.hash.slice(1)||'panel');if(!VIEWS[view])view='panel';if(!can(view))view='panel';nav();
@@ -909,10 +910,32 @@ async function saveOrd(){if(BUSY)return;if(!D.cliente.trim()||!D.tipo||!D.falla.
 function fotoSello(c,cod){try{const x=c.getContext('2d'),h=Math.max(22,Math.round(c.width*.045));x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-h*1.6,c.width,h*1.6);const tx=`${S.negocio.nombre||''} · Orden ${cod||'nueva'} · Ingreso ${fd(hoy())} ${hora()}`;x.fillStyle='#fff';x.font=`700 ${h}px Manrope,Arial,sans-serif`;const w=x.measureText(tx).width,mx=c.width-h*1.2;if(w>mx)x.font=`700 ${Math.floor(h*mx/w)}px Manrope,Arial,sans-serif`;x.textBaseline='middle';x.fillText(tx,h*.6,c.height-h*.8)}catch(e){}return c}
 async function fotos(files){const d=D;if(!d)return;if(d.fotos.length>=8)return toast('Máximo 8 fotos por orden');toast(CLOUD?'Subiendo fotos…':'Procesando fotos…');for(const f of [...files].slice(0,8-d.fotos.length)){try{const c=fotoSello(await imgCanvas(f,CLOUD?1100:640),d.cod);d.fotos.push(await upImg(c,'ordenes/'+d.token+'/'+uid()+'.jpg','image/jpeg',.68));if(D===d&&$('#edB')){$('#edB').innerHTML=SEC.fisico();icons()}}catch(e){toast('No se pudo leer una de las fotos')}}}
 
+
+/* ---------------- Hora y clima en la barra de arriba ---------------- */
+let WX=null;try{WX=JSON.parse(localStorage.getItem(K+'_wx')||'null')}catch(e){}
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+const hNow=()=>{const d=new Date();return {h:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),f:DIAS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}};
+const wxCity=()=>String(S.negocio.wxCiudad||S.negocio.ciudad||'').trim();
+const WXC=c=>c==0?['sun','Despejado']:c<=2?['cloud-sun','Algo nublado']:c==3?['cloud','Nublado']:c<=48?['cloud-fog','Niebla']:c<=57?['cloud-drizzle','Llovizna']:c<=67||(c>=80&&c<=82)?['cloud-rain','Lluvia']:c<=77||c==85||c==86?['cloud-snow','Nieve']:['cloud-lightning','Tormenta'];
+function wxHtml(){if(S.negocio.wxOff)return '';const c=wxCity();if(!c)return `<a href="#config" class="hwx mu" title="Elegí la ciudad del clima en Configuración">${ic('cloud-sun','☁')} Clima</a>`;
+ if(!WX||WX.city!=c||WX.temp==null)return `<span class="hwx mu">${ic('cloud-sun','☁')} …</span>`;const [i,t]=WXC(WX.code);return `<span class="hwx" title="${esc(t+' en '+WX.name)}">${ic(i,'☁')}<b>${Math.round(WX.temp)}°C</b><span class="hwxc">${esc(WX.name)}</span></span>`}
+function hClk(){const n=S.negocio;if(n.clkOff&&n.wxOff)return '';const t=hNow();return `<span class="hclk" id="hclk">${n.clkOff?'':`<span class="htm">${ic('clock','')}<b id="hTime">${t.h}</b><span class="mu" id="hDate">${t.f}</span></span>`}<span id="hWx">${wxHtml()}</span></span>`+(setTimeout(()=>wxLoad(),60),'')}
+let wxBusy=0;async function wxLoad(force){if(!S||!S.negocio||wxBusy)return;const c=wxCity();if(S.negocio.wxOff||!c)return;if(!force&&WX&&WX.city==c&&Date.now()-WX.t<30*60e3)return;wxBusy=1;
+ try{let g=WX&&WX.city==c&&WX.lat!=null?WX:null;if(!g){const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name='+encodeURIComponent(c.split(',')[0]));const j=await r.json(),x=j.results&&j.results[0];if(!x){WX={city:c,t:Date.now(),temp:null};const e=$('#hWx');if(e)e.innerHTML=`<a href="#config" class="hwx mu">${ic('cloud-off','☁')} Ciudad no encontrada</a>`;return}g={lat:x.latitude,lon:x.longitude,name:x.name}}
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,weather_code&timezone=auto`),j=await r.json();
+  WX={city:c,lat:g.lat,lon:g.lon,name:g.name,temp:j.current.temperature_2m,code:j.current.weather_code,t:Date.now()};localStorage.setItem(K+'_wx',JSON.stringify(WX))}catch(e){return}finally{wxBusy=0}
+ const e=$('#hWx');if(e){e.innerHTML=wxHtml();icons()}}
+setInterval(()=>{const t=hNow(),a=$('#hTime'),b=$('#hDate');if(a&&a.textContent!=t.h)a.textContent=t.h;if(b&&b.textContent!=t.f)b.textContent=t.f},10e3);
+setInterval(()=>wxLoad(),15*60e3);setTimeout(()=>wxLoad(),1500);
+function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba: hora, clima y nube</h2><p class="mu">Elegí qué se muestra arriba, al lado del buscador.</p>
+ <div class="fg"><label class="row" style="gap:8px;font-weight:500"><input type="checkbox" id="bb_clk" ${n.clkOff?'':'checked'} style="width:auto"> Mostrar la hora y la fecha</label><label class="row" style="gap:8px;font-weight:500"><input type="checkbox" id="bb_wx" ${n.wxOff?'':'checked'} style="width:auto"> Mostrar el clima</label>
+ <div class="full"><label for="bb_c">Ciudad del clima</label><input id="bb_c" value="${esc(n.wxCiudad||'')}" placeholder="${esc(n.ciudad?'Si lo dejás vacío se usa: '+n.ciudad:'Ej.: San Miguel de Tucumán')}"></div></div>
+ ${CLOUD?`<div class="sec">Estado de la nube</div><p><span id="cfgSync">${syncLabel()}</span></p><p class="mu" style="font-size:13px">Arriba solo aparece un aviso si se corta la conexión.</p>`:''}
+ <div class="row end" style="margin-top:12px"><button class="btn p" data-act="barSave">Guardar</button></div></div>`}
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.8.2';
+const APP_VER='1.8.3';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1356,7 +1379,7 @@ const cqL=()=>{if(!CQ)CQ=CUO().map(x=>Object.assign({},x));return CQ};
 const cuoEj=x=>{const t=10000*(1+num(x.r)/100);return num(x.n)>1?`${x.n} cuotas de ${money(t/num(x.n))} (total ${money(t)})`:`1 pago de ${money(t)}`};
 let CQ=null;
 function cfgBody(){const n=S.negocio;
- if(cfgT=='negocio')return `<form class="box" id="fN"><h2>Datos del taller</h2><p class="mu">Aparecen en comprobantes, tickets y mensajes de WhatsApp.</p><div class="fg">${[['nombre','Nombre del negocio'],['tel','Teléfono / WhatsApp'],['email','Email'],['dir','Dirección'],['ciudad','Ciudad'],['cuit','CUIT / CUIL'],['iva','Impuestos en órdenes (%)']].map(([k,l])=>`<div><label for="n_${k}">${l}</label><input id="n_${k}" name="${k}" value="${esc(n[k])}"></div>`).join('')}<div class="full"><label for="n_portal">Dirección del portal de seguimiento (el QR lleva a esta dirección + el código de la orden)</label><input id="n_portal" name="portal" value="${esc(n.portal)}"></div><div class="full"><label for="n_pie">Términos y condiciones (pie del comprobante)</label><textarea id="n_pie" name="pie">${esc(n.pie)}</textarea></div></div><div class="sec">Logo del taller</div><div class="row"><div class="logo" style="width:64px;height:64px">${n.logo?`<img src="${esc(n.logo)}" alt="Logo">`:ic('image','')}</div><label class="btn">Elegir imagen<input type="file" id="logoIn" accept="image/*" hidden></label>${n.logo?'<button class="btn d" type="button" data-act="logoDel">Quitar logo</button>':''}<span class="mu">Sale en el menú, los comprobantes y el portal del cliente.</span></div><div class="row end" style="margin-top:14px"><button class="btn p" type="submit">Guardar</button></div></form>${cuoBox()}`;
+ if(cfgT=='negocio')return `<form class="box" id="fN"><h2>Datos del taller</h2><p class="mu">Aparecen en comprobantes, tickets y mensajes de WhatsApp.</p><div class="fg">${[['nombre','Nombre del negocio'],['tel','Teléfono / WhatsApp'],['email','Email'],['dir','Dirección'],['ciudad','Ciudad'],['cuit','CUIT / CUIL'],['iva','Impuestos en órdenes (%)']].map(([k,l])=>`<div><label for="n_${k}">${l}</label><input id="n_${k}" name="${k}" value="${esc(n[k])}"></div>`).join('')}<div class="full"><label for="n_portal">Dirección del portal de seguimiento (el QR lleva a esta dirección + el código de la orden)</label><input id="n_portal" name="portal" value="${esc(n.portal)}"></div><div class="full"><label for="n_pie">Términos y condiciones (pie del comprobante)</label><textarea id="n_pie" name="pie">${esc(n.pie)}</textarea></div></div><div class="sec">Logo del taller</div><div class="row"><div class="logo" style="width:64px;height:64px">${n.logo?`<img src="${esc(n.logo)}" alt="Logo">`:ic('image','')}</div><label class="btn">Elegir imagen<input type="file" id="logoIn" accept="image/*" hidden></label>${n.logo?'<button class="btn d" type="button" data-act="logoDel">Quitar logo</button>':''}<span class="mu">Sale en el menú, los comprobantes y el portal del cliente.</span></div><div class="row end" style="margin-top:14px"><button class="btn p" type="submit">Guardar</button></div></form>${barBox()}${cuoBox()}`;
  if(cfgT=='excel')return datosTab();
  if(cfgT=='impresion')return cfgImpresion();
  if(cfgT=='actividad')return `<div class="box"><h2>Registro de actividad</h2><p class="mu">Quién hizo qué y cuándo: ingresos, órdenes, ventas, anulaciones, cierres de caja y cambios importantes. No se puede modificar ni borrar.</p><input id="qAct" placeholder="Buscar por usuario o acción…" style="max-width:360px;margin-bottom:12px"><div id="actL"><p class="mu">Cargando…</p></div></div>`;
@@ -1500,7 +1523,7 @@ const cfgObj=()=>({negocio:S.negocio,estados:S.estados,plantillas:S.plantillas,c
 async function nextN(k){if(!CLOUD){S[k]=(S[k]||0)+1;return S[k]}const {data,error}=await sb.rpc('siguiente_numero',{p_nombre:k});if(error)throw error;return data}
 async function syncCounters(){if(!CLOUD)return;for(const k of ['seq','vseq','cseq'])if(S[k]){try{await sb.rpc('fijar_contador',{p_nombre:k,p_valor:S[k]})}catch(e){}}}
 const syncLabel=()=>SYNC=='saving'?'Guardando…':SYNC=='err'?'<span style="color:var(--al);font-weight:700">Sin conexión · reintentando</span>':'Guardado en la nube';
-function setSync(st){SYNC=st;const e=$('#sync');if(e)e.innerHTML=syncLabel()}
+function setSync(st){SYNC=st;const e=$('#sync');if(e){e.innerHTML=syncLabel();e.style.display=st=='err'?'':'none'}const c=$('#cfgSync');if(c)c.innerHTML=syncLabel()}
 function queuePush(){setSync('saving');clearTimeout(PT);PT=setTimeout(push,700)}
 function portalData(o){const n=S.negocio;return {taller:n.nombre,tel:n.tel,logo:n.logo||'',icono:n.icono||'',tcolor:n.color||'',alias:n.alias||'',cod:o.cod,cliente:String(o.cliente||'').split(' ')[0],equipo:disp(o),estado:pubEst(o),color:estC(pubEst(o)),flujo:S.estados.filter(e=>e.n!='Cancelado'&&e.n!=EXT).map(e=>e.n),prometida:o.prometida||'',entregado:o.entregado||'',diag:o.diag||'',fotos:o.fotos||[],items:o.items.map(i=>({d:itInc(i)?i.desc+' (incluido)':i.desc,c:num(i.cant)||1,p:num(i.precio)})),imp:imp(o),total:tot(o),adelanto:num(o.adelanto),saldo:saldo(o),aprob:o.aprob||'',garantia:garVence(o)||'',novedades:(o.logs||[]).filter(l=>!l.priv).map(l=>({f:l.f,t:l.t}))}}
 async function push(){if(!CLOUD||!TID)return;if(pushing){pushAgain=true;return}pushing=true;
@@ -2210,7 +2233,7 @@ function ask(txt,fn){modal(`<h2>${txt}</h2><div class="row end" style="margin-to
 const clean=()=>{audit('Borró todos los datos del taller','');Object.assign(S,{demo:false,seq:0,vseq:0,ordenes:[],clientes:[],turnos:[],presupuestos:[],caja:[],gastos:[],inventario:[],servicios:[],proveedores:[],ventas:[],ctacte:[],compras:[],cierres:[],promos:[],facturas:[],cseq:0});save()};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){toast('No se pudo copiar: seleccioná el texto y copialo a mano')}}
 
-const ACT={
+const ACT={barSave:()=>{const n=S.negocio;n.clkOff=!$('#bb_clk').checked;n.wxOff=!$('#bb_wx').checked;n.wxCiudad=$('#bb_c').value.trim();save();render();wxLoad(1);toast('Barra de arriba guardada')},
  nuevaOrden:()=>newOrder(),det:d=>openOrder(d.id),close,drawer:()=>{document.body.classList.toggle('drawer');nav();icons()},
  mini:()=>{document.body.classList.toggle('mini');try{localStorage.setItem(K+'_mini',document.body.classList.contains('mini')?'1':'')}catch(e){}},
  theme:()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem(K+'_th',r.dataset.theme)}catch(e){}},
