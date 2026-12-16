@@ -11,7 +11,7 @@
 <title>System Gestión · Gestión para servicio técnico</title>
 <meta name="description" content="Sistema de gestión para servicio técnico: órdenes, clientes, ventas, caja e inventario.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: herramienta de trabajo diaria para un taller técnico y mostrador: clara, rápida, profesional
    IDEA: el tablero de órdenes del taller, cada equipo con su etiqueta de color por estado
@@ -273,12 +273,12 @@ tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}
 .pf-homo{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-22deg);font-size:28pt;font-weight:800;color:rgba(217,54,54,.16);white-space:nowrap;pointer-events:none;z-index:3}
 .steps{display:flex;gap:8px;flex-wrap:wrap}.steps span{padding:4px 12px;border-radius:99px;border:1px solid var(--ln);font-weight:700;font-size:13px;color:var(--mu)}.steps .on{border-color:var(--ac);color:var(--ac)}.steps .ok{background:var(--ok);border-color:var(--ok);color:#fff}
 
-/* ===== Estilo C · Compacto profesional (v1.6): azul marino, IBM Plex, esquinas rectas ===== */
+/* ===== Estilo C · Compacto profesional (v1.6.1): azul marino, Inter, esquinas rectas ===== */
 :root{--bg:light-dark(#eef1f6,#0b1220);--pn:light-dark(#ffffff,#121b2c);--pn2:light-dark(#f5f7fb,#18233a);--ln:light-dark(#d8dee8,#26324a);--ink:light-dark(#0f1b2d,#e6ebf3);--mu:light-dark(#526075,#9aa8bd);
 --ac:light-dark(#3346d3,#5b6cf5);--ac2:light-dark(#e6eaff,#1c2550);--al:light-dark(#c0262d,#f26b70);--ok:light-dark(#137a4b,#3fbf83);--sh:none;
---side:#0f1b2d;--sfg:#b4c0d3;--sgrp:#8592a8;--sln:#22304a;--mono:'IBM Plex Mono',ui-monospace,monospace}
-body{font:14.5px/1.5 'IBM Plex Sans',system-ui,sans-serif}
-h1{font-weight:700;letter-spacing:-.01em}h2{font-weight:600}
+--side:#0f1b2d;--sfg:#b4c0d3;--sgrp:#8592a8;--sln:#22304a;--mono:'Inter',system-ui,sans-serif}
+body{font:14.5px/1.5 'Inter',system-ui,sans-serif}
+h1{font-weight:700;letter-spacing:-.02em}h2{font-weight:600}
 /* barra lateral oscura */
 aside{background:var(--side);border-right-color:var(--side);color:#e6ebf3}
 .brand b{color:#fff}.brand small{color:var(--sgrp)}
@@ -305,7 +305,7 @@ input,select,textarea{border-radius:4px}
 .tab,.chip,.pill,.est,.ppill,.steps span{border-radius:3px}
 .tab{font-weight:600}
 .cnt{border-radius:9px}
-.code{font-family:var(--mono);font-weight:600}
+.code{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 td{font-variant-numeric:tabular-nums}
 kbd{font-family:var(--mono);border-radius:3px}
@@ -316,7 +316,7 @@ kbd{font-family:var(--mono);border-radius:3px}
 /* Ticket de venta a color (vista y WhatsApp). La impresora térmica sigue en blanco y negro */
 .tk.tkc{padding:3.5mm 3mm 2mm;border-top:2.2mm solid var(--hc)}
 .tkc .tk-ini{background:var(--hc)}.tkc .tk-h img{filter:none}.tkc .tk-name{color:var(--hd)}
-.tkc .tk-band{background:var(--hc)}.tkc .tk-band b{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.02em}
+.tkc .tk-band{background:var(--hc)}.tkc .tk-band b{font-family:'Inter',system-ui,sans-serif;letter-spacing:.02em}
 .tkc .tk-dates{border-color:var(--hc);background:var(--ht)}.tkc .tk-dates div+div{border-left-color:var(--hc)}
 .tkc .tk-dates span,.tkc .tk-r span,.tkc .tk-sec{color:var(--hd)}
 .tkc .tk-sec::after{content:"";flex:1;height:.3mm;background:var(--hc);opacity:.35}
@@ -332,8 +332,8 @@ kbd{font-family:var(--mono);border-radius:3px}
 /* ===== Comprobantes de venta: Premium moderno (.vp) y Estudio fotográfico (.ve) ===== */
 .vp,.ve{position:relative;background:#fff;color:#0d0d0f;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box;text-align:left}
 .vp *,.ve *{box-sizing:border-box}
-.vp{font:11px/1.4 'IBM Plex Sans',system-ui,sans-serif}
-.vp .g{font-family:'Space Grotesk','IBM Plex Sans',sans-serif}
+.vp{font:11px/1.4 'Inter',system-ui,sans-serif}
+.vp .g{font-family:'Space Grotesk','Inter',sans-serif}
 .vp-hd{background:#0d0d0f;color:#fff;padding:18px 16px 14px}
 .vp-br{display:flex;align-items:center;gap:9px}.vp-br b{display:block;font-size:13px}.vp-br small{display:block;font-size:9px;line-height:1.35;color:#c4c0b5}
 .vp-lg{width:32px;height:32px;flex:none;border:1.5px solid var(--va);display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--va);overflow:hidden}.vp-lg img{width:100%;height:100%;object-fit:contain;background:#fff}
@@ -358,7 +358,7 @@ kbd{font-family:var(--mono);border-radius:3px}
 .vp-a4 .vp-sum{margin:20px 0 0 auto;width:290px}.vp-a4 .vp-tot{padding:15px 18px}.vp-a4 .vp-tot b{font-size:30px}.vp-a4 .vp-tot span{font-size:10px}
 .vp-a4 .vp-end{margin-top:auto;padding:28px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.vp-a4 .vp-box{margin:0;text-align:left;padding:14px 16px;font-size:13px}.vp-a4 .vp-thx{margin:0;text-align:left;background:#f6f4ef;padding:14px 16px}.vp-a4 .vp-thx>b{font-size:17px}.vp-a4 .vp-thx i{margin:8px 0}.vp-a4 .vp-thx small{font-size:11px}
 .vp-a4 .vp-ft{margin:0;padding:12px 40px;font-size:9px}
-.ve{background:#faf8f4;color:#1c1a17;font:10.5px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.ve{background:#faf8f4;color:#1c1a17;font:10.5px/1.45 'Inter',system-ui,sans-serif}
 .ve .s{font-family:'Cormorant Garamond',Georgia,serif}
 .ve-film{height:14px;background:#1c1a17;padding:3px 5px}.ve-film i{display:block;height:100%;background:repeating-linear-gradient(90deg,#faf8f4 0 9px,transparent 9px 18px)}
 .ve-in{position:relative;padding:22px 20px 18px}
@@ -381,7 +381,7 @@ kbd{font-family:var(--mono);border-radius:3px}
 .ve-a4 .ve-det{margin-top:32px}.ve-a4 .ve-det>.ve-k{padding-bottom:7px;border-bottom:1px solid #d8d0c3}.ve-a4 .ve-it{padding:10px 0;font-size:13px}.ve-a4 .ve-it .q{width:34px}
 .ve-a4 .ve-sum{margin:14px 0 0 auto;width:290px}.ve-a4 .ve-r{margin:0;padding:5px 0}
 .ve-a4 .ve-end{margin-top:auto;padding-top:28px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px}.ve-a4 .ve-end>div>b{font-style:italic;font-weight:500;font-size:32px}.ve-a4 .ve-end small{display:block;color:#5e5546;font-size:11px;line-height:1.6;margin-top:6px}.ve-a4 .ve-ft{text-align:right;font-size:8.5px;line-height:1.8;margin:0}
-.v-anul{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #c0262d;color:#c0262d;padding:4px 14px;font:800 22px/1 'IBM Plex Sans',sans-serif;letter-spacing:.16em;background:rgba(255,255,255,.75);z-index:3}
+.v-anul{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #c0262d;color:#c0262d;padding:4px 14px;font:800 22px/1 'Inter',sans-serif;letter-spacing:.16em;background:rgba(255,255,255,.75);z-index:3}
 .vest{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -750,7 +750,7 @@ async function fotos(files){const d=D;if(!d)return;if(d.fotos.length>=8)return t
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.6.0';
+const APP_VER='1.6.1';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
