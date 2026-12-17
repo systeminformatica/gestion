@@ -555,6 +555,15 @@ body.mini aside nav a{padding:6px}
 .vt-head{background:linear-gradient(120deg,#0a1633 0%,#13307a 55%,#1d4ed8 100%)}
 .vt-glow{display:none}.vt-cir{opacity:.22;-webkit-mask:linear-gradient(90deg,transparent 35%,#000 75%);mask:linear-gradient(90deg,transparent 35%,#000 75%)}
 .vt-logo{background:#fff;color:#1d4ed8;border:0;box-shadow:0 2mm 5mm rgba(0,0,0,.25)}.vt-logo.vx-ini{background:#fff;color:#1d4ed8}
+
+/* Logos más grandes (v1.9.6) */
+aside .logo:not(.sgl){width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid var(--ln);padding:3px}aside .logo:not(.sgl) img{object-fit:contain;background:#fff}
+.pd-brand img{width:20mm!important;height:20mm!important;padding:1mm}.pd-brand{gap:4mm}
+.tk-h img{width:auto!important;height:auto!important;max-width:34mm;max-height:22mm;object-fit:contain}
+.pf-em img{width:20mm!important;height:20mm!important}
+img.vt-logo,img.vm-logo,img.vf-logo{width:23mm!important;height:23mm!important;object-fit:contain;padding:1.5mm;background:#fff}
+img.vf-logo{border-radius:4mm}
+.portal header img{width:56px!important;height:56px!important;object-fit:contain!important;padding:3px;border-radius:12px!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1091,7 +1100,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.9.5';
+const APP_VER='1.9.6';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
