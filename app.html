@@ -962,7 +962,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='1.8.7';
+const APP_VER='1.8.8';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -971,7 +971,7 @@ function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   o.pagos=P;o.adelanto=P.reduce((a,p)=>a+num(p.m),0)}return o.pagos}
 const pagado=o=>pagosDe(o).filter(p=>!p.anulado).reduce((a,p)=>a+num(p.m),0);
 const syncPag=o=>{o.adelanto=pagado(o)};
-function estPago(o){pagosDe(o);const t=tot(o),p=num(o.adelanto);if(t<=0&&p<=0)return null;
+function estPago(o){pagosDe(o);const t=tot(o),p=num(o.adelanto);if(o.estado=='Cancelado')return p>.5?{k:'canc',t:'Cancelada · quedó cobrado '+money(p),c:'#d97706'}:null;if(t<=0&&p<=0)return null;
  if(p>=t-.5)return {k:'ok',t:'✓ Pagado',c:'var(--ok)'};if(o.cc&&o.estado=='Entregado')return {k:'cc',t:'En cuenta corriente',c:'#7c3aed'};
  if(p>0)return {k:'parcial',t:'Pagó '+money(p)+' · debe '+money(t-p),c:'#d97706'};return {k:'debe',t:'Debe '+money(t),c:'var(--al)'}}
 const pagoPill=o=>{const e=estPago(o);return e?`<span class="ppill" style="--c:${e.c}">${e.t}</span>`:''};
@@ -1020,7 +1020,7 @@ function pagoAnOk(id,pid){const mo=$('#an_m').value.trim();if(!mo)return toast('
  p.anulado=1;p.anF=ahoraTxt();p.anU=me().nombre;p.anMotivo=mo;syncPag(o);if(p.m>0)ordCaja(o,p.m,p.medio||'Efectivo','Anulación pago orden '+o.cod+' ('+mo+')','Egreso');
  log(o,'Pago anulado: '+money(p.m)+(p.medio?' ('+p.medio+')':'')+'. Motivo: '+mo+'.');audit('Anuló un pago de la orden '+o.cod,money(p.m)+' · '+mo);syncD(o);save();close();render(true);toast('Pago anulado')}
 function pagosOrdHTML(o){const P=pagosDe(o),an=vtaOk();
- return `<div class="box sum" style="margin-bottom:12px">${cuentaRows(o)}</div>
+ return `${o.estado=='Cancelado'&&pagado(o)>.5?`<div class="alert" style="display:block;margin-bottom:12px"><b>Esta orden está cancelada y tiene ${money(pagado(o))} cobrados.</b> Si le devolviste la plata al cliente, tocá <b>Anular</b> en el pago (se anota la salida en Caja). Si te quedaste con ese dinero (por ejemplo, por la revisión), cargalo en Presupuesto como "Revisión" y dejalo así.</div>`:''}<div class="box sum" style="margin-bottom:12px">${cuentaRows(o)}</div>
  ${P.length?`<div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Medio</th><th class="r">Monto</th><th>Cobró</th><th></th></tr></thead><tbody>${P.map(p=>`<tr style="${p.anulado?'opacity:.55':''}"><td>${esc(fd(String(p.f).slice(0,10)))} ${esc(String(p.f).slice(11,16))}${p.nota?`<div class="mu">${esc(p.nota)}</div>`:''}${p.anulado?`<div style="color:var(--al);font-size:13px">Anulado por ${esc(p.anU)} · ${esc(p.anMotivo)}</div>`:''}</td><td>${esc(p.online?'Mercado Pago online':p.medio||'—')}</td><td class="r" style="${p.anulado?'text-decoration:line-through':''}"><b>${money(p.m)}</b></td><td class="mu">${esc(p.u||'—')}</td><td><div class="row end">${p.anulado?'':`<button class="btn s" data-act="pagoPrt" data-id="${o.id}" data-p="${p.id}">Recibo</button>${an&&!p.cc?`<button class="btn s d" data-act="pagoAn" data-id="${o.id}" data-p="${p.id}">Anular</button>`:''}`}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="mu">Todavía no hay pagos registrados.</p>'}`}
 function tkRecibo(o,p,w){const n=S.negocio;return `<div class="tk" style="width:${w||'72mm'}"><section class="tk-copy">${tkHead('Recibo de pago','Orden N° '+esc(o.cod),'')}
  <div class="tk-dates"><div><span>Fecha</span><b>${esc(fd(String(p.f).slice(0,10)))} ${esc(String(p.f).slice(11,16))}</b></div><div><span>Medio</span><b>${esc(p.online?'Mercado Pago':p.medio||'—')}</b></div></div>
