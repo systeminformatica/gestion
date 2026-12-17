@@ -610,7 +610,7 @@ img.vf-logo{border-radius:4mm}
 
 /* Caja panel del día (v2.0) */
 .cjg{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-bottom:16px}
-.cjhero{border-radius:18px;padding:22px 24px;color:#fff;background:radial-gradient(80% 120% at 100% 0,#34d399 0,transparent 55%),linear-gradient(135deg,#047857,#059669 60%,#10b981);box-shadow:0 18px 30px -18px #059669}.cjhero>span{opacity:.88;font-weight:550}.cjhero>b{display:block;font-size:44px;letter-spacing:-.03em;margin:4px 0 12px;line-height:1.1}
+.cjhero{border-radius:18px;padding:22px 24px;color:#fff;background:radial-gradient(80% 120% at 100% 0,#34d399 0,transparent 55%),linear-gradient(135deg,#047857,#059669 60%,#10b981);box-shadow:0 18px 30px -18px #059669}.cjhero{cursor:pointer}.cjhero>span{opacity:.88;font-weight:550;display:inline-flex;align-items:center;gap:6px}.cjhero>span svg{width:15px;height:15px}.cjhero>b{display:block;font-size:44px;letter-spacing:-.03em;margin:4px 0 12px;line-height:1.1}
 .cjhr{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.cjhr span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border-radius:99px;padding:4px 10px}.cjhr svg{width:14px;height:14px}.cjhr b{color:#fff}
 .cjmeds{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cjmd{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.cjmd b{font-size:20px;grid-column:2;letter-spacing:-.02em}.cjmd .mu{font-size:13px}
 .cjmi{grid-row:span 2;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}.cjmi svg{width:20px;height:20px}
@@ -1176,7 +1176,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.0.1';
+const APP_VER='2.0.2';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1782,10 +1782,21 @@ function cierresBox(){const L=[...S.cierres].reverse().slice(0,8);return L.lengt
 let CJN=60;
 const cjSum=(L,t,m)=>L.filter(c=>c.tipo==t&&(!m||(c.medio||'Efectivo')==m)).reduce((a,c)=>a+num(c.monto),0);
 function cjIco(c){const o=origenDe(c),k=String(c.concepto||'');if(c.tipo=='Egreso'){if(/anulaci/i.test(k))return ['rotate-ccw','#e11d48'];if(/compra/i.test(k))return ['package','#d97706'];if(/comisi/i.test(k))return ['user-check','#7c3aed'];return ['receipt','#ef4444']}if(o=='ventas')return ['shopping-cart','#10b981'];if(o=='servicio')return ['wrench','#f97316'];if(/cuenta corriente/i.test(k))return ['book-user','#0ea5e9'];return ['plus-circle','#14b8a6']}
-VIEWS.caja=()=>{const H=S.caja.filter(c=>c.fecha==hoy()),ef=cjSum(S.caja,'Ingreso','Efectivo')-cjSum(S.caja,'Egreso','Efectivo'),inH=cjSum(H,'Ingreso'),outH=cjSum(H,'Egreso'),lc=S.cierres[S.cierres.length-1];
+function cjEf(){const lc=[...S.cierres].sort((a,b)=>idTs(a)-idTs(b)||String(a.fecha).localeCompare(String(b.fecha))).pop();
+ if(!lc)return {lc:null,base:0,L:S.caja,ef:cjSum(S.caja,'Ingreso','Efectivo')-cjSum(S.caja,'Egreso','Efectivo')};
+ const t=idTs(lc),L=S.caja.filter(m=>{const mt=idTs(m);return t&&mt?mt>t:String(m.fecha)>String(lc.fecha)});
+ return {lc,base:num(lc.contado),L,ef:num(lc.contado)+cjSum(L,'Ingreso','Efectivo')-cjSum(L,'Egreso','Efectivo')}}
+function cjEfModal(){const E=cjEf(),ei=cjSum(E.L,'Ingreso','Efectivo'),eg=cjSum(E.L,'Egreso','Efectivo');
+ modal(`<div class="mh"><h2 style="margin:0">¿De dónde sale el efectivo en caja?</h2><button class="btn" data-act="close">Cerrar</button></div>
+ <div class="box sum">${E.lc?`<div><span>Contaste en el último cierre (${fd(E.lc.fecha)} ${esc(E.lc.hora||'')}${E.lc.usuario?' · '+esc(E.lc.usuario):''})</span><b>${money(E.base)}</b></div>`:'<div><span>Todavía no hiciste ningún cierre de caja</span><b>$ 0</b></div>'}
+ <div><span>+ Efectivo que entró ${E.lc?'después del cierre':'(todo el historial)'}</span><b style="color:var(--ok)">${money(ei)}</b></div><div><span>− Efectivo que salió ${E.lc?'después del cierre':'(todo el historial)'}</span><b style="color:var(--al)">${money(eg)}</b></div>
+ <div class="t"><span>Debería haber en el cajón</span><span>${money(E.ef)}</span></div></div>
+ <p class="mu" style="margin:12px 0 0">${E.lc?'Se cuenta solo el efectivo. Transferencias, Mercado Pago y tarjeta no entran al cajón.':'Hacé un <b>Cierre de caja</b> y cargá la plata que contaste: desde ahí el número arranca de lo que realmente tenés.'}</p>
+ <div class="row end" style="margin-top:14px"><button class="btn p" data-act="cierre">${ic('lock','')} Hacer cierre de caja</button></div>`,1)}
+VIEWS.caja=()=>{const H=S.caja.filter(c=>c.fecha==hoy()),EF=cjEf(),ef=EF.ef,inH=cjSum(H,'Ingreso'),outH=cjSum(H,'Egreso'),lc=S.cierres[S.cierres.length-1];
  const MD=[['Efectivo','banknote','#059669'],['Transferencia','arrow-left-right','#0ea5e9'],['Mercado Pago','qr-code','#06b6d4'],['Tarjeta','credit-card','#8b5cf6']];
  return `<div class="top"><div><h1>Caja</h1></div><div class="row"><button class="btn" data-act="resDia">${ic('send','→')} Resumen del día</button><button class="btn" data-act="cjNuevo" data-t="Egreso">${ic('minus-circle','−')} Egreso</button><button class="btn" data-act="cjNuevo" data-t="Ingreso">${ic('plus-circle','+')} Ingreso</button><button class="btn p" data-act="cierre">${ic('lock','')} Cierre de caja</button></div></div>
- <div class="cjg"><div class="cjhero"><span>Efectivo en caja ahora</span><b>${money(ef)}</b><div class="cjhr"><span>${ic('arrow-down-left','')} Entró hoy <b>${money(inH)}</b></span><span>${ic('arrow-up-right','')} Salió hoy <b>${money(outH)}</b></span><span>${ic('clock','')} ${lc?`Último cierre: ${lc.fecha==hoy()?'hoy':lc.fecha==addD(-1)?'ayer':fd(lc.fecha)} ${esc(lc.hora||'')}`:'Sin cierres todavía'}</span></div></div>
+ <div class="cjg"><div class="cjhero" data-act="cjEf" title="Tocá para ver cómo se calcula"><span>Efectivo en caja ahora ${ic('info','ⓘ')}</span><b>${money(ef)}</b><div class="cjhr"><span>${ic('arrow-down-left','')} Entró hoy <b>${money(inH)}</b></span><span>${ic('arrow-up-right','')} Salió hoy <b>${money(outH)}</b></span><span>${ic('clock','')} ${EF.lc?`Contado en el cierre del ${EF.lc.fecha==hoy()?'hoy':EF.lc.fecha==addD(-1)?'ayer':fd(EF.lc.fecha)} ${esc(EF.lc.hora||'')}: ${money(EF.base)}`:'Sin cierres: tocá para ver'}</span></div></div>
  <div class="cjmeds">${MD.map(([m,i,c])=>{const n=cjSum(H,'Ingreso',m)-cjSum(H,'Egreso',m);return `<div class="cjmd" style="--c:${c}"><span class="cjmi">${ic(i,'')}</span><span class="mu">${m} · hoy</span><b>${money(n)}</b></div>`}).join('')}</div></div>
  <div class="cjbar"><div class="cjch">${[['todo','Todo'],['ventas','Ventas'],['servicio','Reparaciones'],['otros','Gastos y otros']].map(([k,t])=>`<button class="${cajaF==k?'on':''}" data-act="cajaF" data-k="${k}">${t}</button>`).join('')}</div><label class="cjsr">${ic('search','')}<input id="qE" placeholder="Buscar en caja…" autocomplete="off"></label></div>
  <div class="cjl" id="cjL"></div>${cierresBox()}<div id="tbl" hidden></div>`};
@@ -2649,7 +2660,7 @@ const kZ=(n,c)=>KZ&&n in KZ?KZ[n]:!c;
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='sucSel')return sucSet(t.value);
  if(t.dataset.sucf){const x=sucs().find(z=>z.id==t.dataset.id);if(!x)return;x[t.dataset.sucf]=t.value.trim();if(t.dataset.sucf=='nombre'&&!x.nombre)x.nombre='Sucursal';sucNeg();save();nav();toast('Guardado')}
  if(t.dataset.sucu){S.negocio.sucU=S.negocio.sucU||{};S.negocio.sucU[t.dataset.sucu]=t.value;save();toast('Asignado a '+sucNom(t.value))}});
-const ACT={pzNew:()=>pzNew(),pzOpen:(d,ev)=>pzOpen(d.id),pzBack:()=>{PZ=null;render()},pzF:d=>{PZF=d.k;render()},pzVal:d=>{PZ.validez=+d.d;render()},
+const ACT={cjEf:()=>cjEfModal(),pzNew:()=>pzNew(),pzOpen:(d,ev)=>pzOpen(d.id),pzBack:()=>{PZ=null;render()},pzF:d=>{PZF=d.k;render()},pzVal:d=>{PZ.validez=+d.d;render()},
  pzLibre:()=>{PZ.items.push({k:'l',desc:'',cant:1,precio:0,costo:0});pzRefresh();setTimeout(()=>$('[data-pzi="'+(PZ.items.length-1)+'"][data-f=desc]')?.focus(),30)},
  pzAdd:d=>{const x=(window._pzR||[])[+d.k];if(!x)return;const l=PZ.items.find(i=>i.k==x.k&&i.ref==x.ref);if(l)l.cant=(num(l.cant)||1)+1;else PZ.items.push({k:x.k,ref:x.ref,desc:x.desc,cant:1,precio:x.precio,costo:x.costo});$('#pzS').value='';pzRes();pzRefresh();$('#pzS').focus()},
  pzQ:d=>{const i=PZ.items[+d.k];i.cant=Math.max(1,(num(i.cant)||1)+(+d.d));pzRefresh()},pzDelI:d=>{PZ.items.splice(+d.k,1);pzRefresh()},
