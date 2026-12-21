@@ -1,0 +1,210 @@
+Versión 2.0.3 — Garantías
+- Botón "Reingreso por garantía" en órdenes entregadas y en el historial del cliente.
+- Los trabajos originales se copian sin cargo; los repuestos usados descuentan stock y cuentan como costo de la garantía.
+- "Garantía no corresponde" con motivo y mensaje de WhatsApp; la orden pasa a reparación con cargo (se puede deshacer).
+- Se puede abrir como garantía aunque esté vencida (queda anotado).
+- Estadísticas por técnico: reingresos y costo de garantías (también en Excel).
+- Detección de garantía tolera mayúsculas, tildes y espacios en el nombre.
+
+2.0.2 - Caja: el efectivo en caja arranca de lo contado en el último cierre (+ entradas − salidas en efectivo después). Tocando el número se ve el detalle.
+
+2.0.1 - Caja: botón naranja "Orden" y verde "Venta" en cada movimiento para abrir la orden o el comprobante.
+
+2.0.0 - Caja rediseñada (panel del día: efectivo en caja, medios de pago de hoy, movimientos por día con íconos). Presupuestos nuevos: ítems del catálogo y stock, documento con diseño tecnológico, PDF y WhatsApp, link para que el cliente apruebe o rechace, pasar a orden o venta, estados y vencimiento.
+
+1.9.9 - Vender rediseñado (caja rápida): buscador grande, productos con ícono y stock, venta con botones +/−, medios de pago en botones grandes, montos rápidos para Paga con, vuelto destacado y botón Cobrar grande.
+
+1.9.8 - Catálogo de servicios rediseñado en tarjetas (ícono por categoría, ganancia, garantía, filtro por categoría, editar y duplicar). 86 servicios sugeridos con precios de referencia de mano de obra para el interior (Tucumán).
+
+1.9.7 - Turnos y Avisos pasan a Más opciones en el menú.
+
+1.9.6 - Logo del negocio más grande y sin recortar en el menú, comprobantes A4, tickets, factura y portal del cliente.
+
+1.9.5 - Comprobante de venta Tecnológico con encabezado más limpio (logo blanco, circuitos suaves a la derecha). Tickets térmicos con letra Inter; con diseño Tecnológico usan el azul del comprobante.
+
+1.9.4 - Comprobante de venta: nuevo diseño Tecnológico (además de Clásico, Minimal y Fresco); se quitaron Premium moderno y Estudio fotográfico. Condiciones de venta separadas de las de reparación.
+
+1.9.3 - Comprobante de la orden: vista previa más chica (solo copia del cliente) y botón Descargar PDF. Botón Excel en Reparaciones para descargar todas las órdenes (administrador).
+
+1.9.2 - La vista previa "Portal del cliente" dentro del sistema usa el mismo diseño tecnológico que ve el cliente.
+
+1.9.1 - Página de seguimiento del cliente con diseño tecnológico oscuro: dibujo del equipo según el tipo (celular, notebook, PC, impresora, tablet, consola, reloj, TV, parlante, auriculares), circuitos de fondo y pasos con brillo.
+
+1.9.0 - Sucursales: cada una con sus reparaciones, clientes, caja, ventas y stock. El administrador elige una o ve todas; cada empleado queda fijo en la suya. Dirección y teléfono propios en comprobantes. Copiar productos a otra sucursal con stock 0. Sin sucursales todo funciona igual que antes.
+
+1.8.9 - Columna Costo en los ítems de la orden y ganancia estimada (solo administrador). Tablero en celular con columnas apiladas y plegables; punto de color en cada estado. Páginas del cliente (seguimiento y turnos) con el estilo nuevo. Barra inferior del celular dice Reparaciones.
+
+1.8.8 - Órdenes canceladas: ya no dicen Pagado; si quedó dinero cobrado lo avisan y explican cómo devolverlo.
+
+1.8.7 - Estadísticas: las órdenes entregadas sin fecha de entrega se corrigen solas y cuentan; aviso de reparaciones entregadas sin técnico con selector para asignarlo; aviso de terminadas sin entregar.
+
+1.8.6 - La pestaña Bitácora de la orden se llama Notas.
+
+1.8.5 - Cuenta corriente unida con reparaciones: muestra órdenes con saldo pendiente, el pago en cuenta corriente salda la orden y el pago en la orden descuenta la cuenta. Conciliación automática de pagos viejos. Aviso cuando la seña es mayor que el total.
+
+1.8.4 - "Servicio técnico" pasa a llamarse "Reparaciones" y "Productos y stock" a "Productos". Menú lateral con íconos de color y letras más marcadas. El clima se toca para elegir la ciudad y avisa si no la encuentra o no hay conexión.
+
+1.8.3 - Letras grises más oscuras en modo día. Hora, fecha y clima arriba (se configuran en Configuración > Negocio > Barra de arriba). El estado de la nube pasó a Configuración; arriba solo avisa si se corta la conexión.
+
+1.8.2 - Caja: los movimientos del mismo día se ordenan por hora (lo último arriba) y se muestra la hora.
+
+SYSTEM GESTIÓN - VERSIÓN PARA VENDER
+
+SUBIR A GITHUB (repositorio systeminformatica/gestion, reemplazando los anteriores):
+  index.html            -> página de venta (portada pública)
+  app.html              -> el sistema (login, registro, módulos, planes)
+  seguimiento.html      -> página pública del QR
+  turnos.html           -> página pública para que los clientes pidan turno
+  legal.html            -> términos y condiciones + política de privacidad
+  CNAME                 -> dominio propio systeminformatica.app
+  manifest.webmanifest, sw.js, icon-192.png, icon-512.png,
+  icon-maskable.png, apple-touch-icon.png -> app instalable en celular y PC
+
+EJECUTAR EN SUPABASE > SQL Editor:
+  instalar-todo.sql   (incluye todo; se puede ejecutar de nuevo sin problema)
+  Si ya lo tenías instalado, solo ejecutá lo nuevo: actualizacion-respaldos.sql
+  (copias automáticas diarias + turnos online)
+  y actualizacion-suscripciones.sql (débito automático mensual)
+  y actualizacion-arca.sql (factura electrónica ARCA)
+
+EN SUPABASE > Authentication > URL Configuration:
+  Site URL:       https://systeminformatica.app/app.html
+  Redirect URLs:  https://systeminformatica.app/app.html
+
+DIRECCIONES:
+  Página de venta:  https://systeminformatica.github.io/gestion/
+  Sistema:          https://systeminformatica.github.io/gestion/app.html
+  Registro directo: https://systeminformatica.github.io/gestion/app.html#crear
+
+PANEL DEL DUEÑO (una sola vez):
+  Ingresá con TU cuenta y abrí .../app.html#dueno -> "Activar como dueño del sistema".
+  Desde "Mis clientes" activás, renovás, extendés pruebas o suspendés talleres.
+
+
+FACTURA ELECTRÓNICA (ARCA):
+  1. Supabase > SQL Editor: ejecutar actualizacion-arca.sql
+  2. Supabase > Edge Functions > Deploy a new function > nombre: arca
+     pegar funciones/arca/index.ts, y en Settings APAGAR "Verify JWT".
+  3. En la app: Configuración > Factura electrónica (cada taller con su CUIT).
+     Primero en modo PRUEBA (homologación); cuando ande, pasar a PRODUCCIÓN
+     (genera un pedido de certificado nuevo y se carga el de producción).
+
+USUARIOS (el administrador crea usuarios sin código):
+  Supabase > Edge Functions > Deploy a new function > nombre: usuarios
+  pegar funciones/usuarios/index.ts, y en Settings APAGAR "Verify JWT".
+
+COPIA SEMANAL EN GOOGLE DRIVE (2 pasos):
+  1. Supabase > SQL Editor: pegar copia-drive-paso1.sql y RUN. Copiar la clave que muestra.
+  2. script.google.com > Nuevo proyecto: pegar copia-drive-paso2.gs, pegar la clave en CLAVE,
+     guardar y ejecutar "instalar". Las copias quedan en Drive > "System Gestión - Copias".
+
+PANEL DE ADMINISTRACIÓN (systeminformatica.app/admin.html, solo para el dueño):
+  1. Supabase > SQL Editor: ejecutar actualizacion-admin.sql
+  2. Supabase > Edge Functions: actualizar mp-crear-pago, mp-suscripcion, mp-webhook y usuarios
+     con los archivos nuevos (Code > pegar > Deploy). "Verify JWT" sigue apagado.
+  3. Subir a GitHub los archivos de la página (incluye admin.html).
+
+VERSIÓN 1.8.1 (16/12/2026):
+  - Tablero de Servicio técnico: en computadora las columnas que no entran pasan a una segunda fila
+    (antes se salían de la pantalla). En el celular se sigue deslizando de costado.
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.8.0 (16/12/2026):
+  - Caja: los movimientos de ventas tienen "Ver venta" y "Anular" (antes "Editar").
+  - Repuestos esperados: en las órdenes "Esperando repuesto" se anota qué repuesto falta y a qué proveedor;
+    se le puede pedir por WhatsApp. En Compras aparece la lista agrupada por proveedor ("Pedir todo por WhatsApp").
+    Al cargar la compra de ese repuesto, el sistema avisa qué órdenes pueden seguir y las pasa a "En reparación".
+  - Entrega: "¿Se lleva algo más?" para sumar vidrios, fundas, cargadores, etc. Se cobra todo junto,
+    se descuenta el stock y esa ganancia no entra en la comisión del técnico.
+  - Recibo de entrega: botón "Agradecer y pedir reseña" por WhatsApp (usa el link de Google de Configuración > Mensajes).
+  - Resumen del día: botón en Inicio y en Caja que arma el resumen (caja por medio de pago, ventas,
+    equipos ingresados/entregados, atrasados y saldo a cobrar) para mandar por WhatsApp.
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.7.3 (16/12/2026):
+  - Arreglo: las ventanas (nuevo servicio, venta, orden, etc.) se cerraban solas al seleccionar un número
+    arrastrando el mouse y soltar fuera del recuadro. Ahora solo se cierran con un clic en el fondo.
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.7.2 (16/12/2026): SERVICIOS CON REPUESTO INCLUIDO
+  - En el Catálogo de servicios cada servicio puede tener un "Repuesto incluido" (ej.: Cambio de módulo A13 $60.000 con el módulo).
+  - Al agregar ese servicio a una orden, el repuesto se suma solo a $0, se descuenta del stock y su costo se resta de la ganancia.
+  - En los comprobantes el repuesto figura como "Incluido".
+  - La mano de obra de esa orden se calcula descontando el costo del repuesto incluido (sirve para las comisiones).
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.7.1 (16/12/2026): RENDIMIENTO Y COMISIONES POR TÉCNICO
+  - Estadísticas > "Rendimiento y comisiones por técnico" (solo Administrador):
+    tabla por técnico con órdenes entregadas, cobrado, mano de obra, costo de repuestos, ganancia real
+    (cobrado − repuestos − técnico externo), % de comisión editable, comisión, a pagar y lo que le queda al taller.
+  - Período: este mes, mes anterior, últimos 30 días o entre fechas.
+  - La comisión se puede calcular sobre la mano de obra o sobre la ganancia real.
+  - "Ver órdenes" muestra el detalle orden por orden; "Pagar" registra la salida en Caja y marca esas órdenes como pagadas.
+  - Descarga en Excel (resumen + detalle de órdenes).
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.7.0 (16/12/2026): ESTILO PRO + PANEL "RESUMEN EJECUTIVO"
+  - Estilo nuevo en toda la app: Modo Día (tipo Stripe) y Modo Noche (tipo Linear), letra Inter,
+    acento índigo #4F46E5, barra lateral clara, tarjetas con bordes suaves.
+  - Interruptor Modo Día / Modo Noche en la barra superior (se recuerda en cada equipo).
+  - Panel principal rehecho en formato bento, con datos reales del taller y rango Hoy / 7 días / Este mes:
+    * Ingresos (ventas vs. taller), ganancia neta estimada (descontando costo de repuestos),
+      equipos en taller con urgentes/atrasados, entrega a tiempo y días promedio de reparación,
+      cada uno con su variación contra el período anterior.
+    * Gráfico de ingresos ventas vs. servicio técnico (pasando el mouse muestra el detalle del día).
+    * Anillo con el estado del taller en este momento.
+    * Órdenes prioritarias (atrasadas, urgentes y listas) con botones Cobrar/Entregar y aviso por WhatsApp.
+    * Stock crítico con unidades vendidas en 30 días y botón Reponer.
+    * Productividad por técnico y turnos de hoy.
+  Subir a GitHub: app.html, sw.js y manifest.webmanifest.
+
+VERSIÓN 1.6.1 (16/12/2026):
+  - Letra de toda la app cambiada a Inter (antes IBM Plex). Números de orden en Inter con cifras parejas.
+  Subir a GitHub: app.html y sw.js.
+
+VERSIÓN 1.6.0 (16/12/2026): NUEVO ESTILO VISUAL "Compacto profesional"
+  - Barra lateral azul marino, acento índigo, letra IBM Plex Sans y números de orden en IBM Plex Mono.
+  - Esquinas rectas, sin sombras, tablas con encabezados en mayúscula: más ordenado y compacto.
+  - Funciona en modo claro y oscuro, y en el celular (el menú también es oscuro).
+  - Si un taller eligió su propio color en Configuración, se sigue respetando.
+  - Los comprobantes impresos no cambian de diseño (solo toman el nuevo azul si el taller no eligió color).
+  - Ticket de venta nuevo: al cobrar se ve el ticket diseñado (antes era texto plano), con pestañas
+    Ticket / Hoja A4 y paleta de 8 colores + uno a elección. El ticket que se manda por WhatsApp
+    sale a color; en la impresora térmica sigue en blanco y negro. El color es el del taller
+    (el mismo de Configuración > Diseño de los comprobantes). Solo el administrador lo cambia.
+  - Dos diseños nuevos para el comprobante de venta (ticket y hoja A4): "Premium moderno"
+    (negro con acento dorado) y "Estudio fotográfico" (papel, letra serif, tira de película).
+    Se eligen en la ventana del ticket (Diseño: Clásico / Premium / Estudio) o en
+    Configuración > Diseño del comprobante de venta. La paleta suma Dorado y Sepia.
+  Incluye todo lo de la 1.5.1 (abajo).
+  Subir a GitHub: app.html, sw.js y manifest.webmanifest (no hay cambios en Supabase).
+
+VERSIÓN 1.5.1 (16/12/2026):
+  - Stock: los repuestos/productos cargados en una orden se descuentan del stock al GUARDAR la orden
+    (antes recién al entregar). Si se quita el repuesto o se baja la cantidad, vuelve al stock;
+    si la orden se cancela, se devuelve todo; si se reabre, se vuelve a descontar. Queda en la bitácora.
+    Órdenes viejas: las ya entregadas no se tocan; las abiertas descuentan al guardarlas o entregarlas.
+  - Aviso al agregar un repuesto que figura sin stock.
+  - Seña y cobros más claros: la seña es el primer pago. En todos lados se ve igual:
+    Total / Pagado (seña + pagos) / Debe (o "A favor del cliente" si pagó de más).
+    Al crear la orden: "Seña (opcional)" y "Queda debiendo" (nunca muestra saldo negativo).
+    En la Caja la seña figura como "Seña orden 0001" (antes "Adelanto orden").
+  - Entregar: muestra en vivo cuánto queda debiendo y si va a la cuenta corriente.
+  - Recibo de entrega: si quedó saldo, ahora lo muestra ("Saldo en cuenta corriente" / "Saldo pendiente")
+    en vez de decir que estaba todo pagado.
+  - Barra lateral más corta: Inicio / Taller / Mostrador / Dinero. Lo que se usa poco (Presupuestos,
+    Portal del cliente, Catálogo de servicios, Proveedores, Configuración, Mi plan, Mi perfil)
+    queda dentro de "Más opciones" (se abre con un toque y recuerda si lo dejaste abierto).
+  - Ventas: pestañas Productos / Repuestos / Servicios / Promos / Todo (antes todo mezclado).
+    Al escribir o escanear un código busca en todos los artículos.
+  - Caja: nueva columna "Orden / cliente" con el N° de orden (o de venta) y el nombre del cliente.
+    El buscador de Caja también encuentra por nombre de cliente o N° de orden.
+  Solo hay que subir app.html y sw.js a GitHub (no hay cambios en Supabase).
+
+VERSIÓN 1.5.0 (11/12/2026):
+  - Órdenes: "Registrar pago" en cualquier momento (sin entregar), pagos en dos medios,
+    historial de pagos con anulación (con motivo), recibo de pago por WhatsApp o impreso.
+  - Tablero: estado de pago en cada tarjeta (Pagado / Pagó y debe / Debe) y botón $.
+  - Filtro "Con deuda (no pagadas)". Entregar una orden ya pagada no pide cobro.
+  - Caja separada por área (Servicio técnico / Ventas / Otros) y cierre de caja por área.
+  Solo hay que subir los archivos a GitHub (no hay cambios en Supabase).
