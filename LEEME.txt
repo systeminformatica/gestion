@@ -1,3 +1,8 @@
+Versión 2.0.4 — Lista de precios del proveedor (Fenix)
+- Buscador de la lista de Fenix en el Presupuesto de las órdenes y en Presupuestos: estado de stock, costo y precio al cliente con margen.
+- "Lista de Fenix" en Productos: buscar, filtrar, cambiar el margen y pasar un repuesto a tus Productos.
+- Solo aparece en el taller que tiene la lista activada (tabla prov_items con RLS). Se actualiza todos los días con el Apps Script Fenix.gs.
+
 Versión 2.0.3 — Garantías
 - Botón "Reingreso por garantía" en órdenes entregadas y en el historial del cliente.
 - Los trabajos originales se copian sin cargo; los repuestos usados descuentan stock y cuentan como costo de la garantía.
