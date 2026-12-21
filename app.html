@@ -1176,7 +1176,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.0.4';
+const APP_VER='2.0.5';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1775,7 +1775,7 @@ function provAdd(k,w){const x=(window._provR||[])[+k];if(!x)return;const it={tip
  const i=$('#provQ_'+w);if(i){i.value='';provDraw(w,'')}toast(x.stock=='no'?'Ojo: en '+it.prov+' figura sin stock':'Agregado: '+x.descr)}
 let PLQ='',PLC='';
 function provLista(){if(!PROV_ON)return toast('Todavía no se cargó la lista del proveedor');const ad=me().rol=='Administrador',cats=[...new Set(PROV.map(x=>x.cat).filter(Boolean))].sort();
- modal(`<div class="mh"><div><h2 style="margin:0">${ic('truck','')} Lista de ${esc(provNom())}</h2><div class="mu">${PROV.length} productos · actualizada ${PROV_AT?fd(PROV_AT.slice(0,10))+' '+PROV_AT.slice(11,16):'—'}</div></div><button class="btn" data-act="close">Cerrar</button></div>
+ modal(`<div class="mh"><div><h2 style="margin:0">${ic('truck','')} Lista de ${esc(provNom())}</h2><div class="mu">${PROV.length} productos · actualizada ${PROV_AT?(d=>fd(ymd(d))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(PROV_AT)):'—'}</div></div><button class="btn" data-act="close">Cerrar</button></div>
  <div class="fg"><div class="full"><label for="plQ">Buscar</label><input id="plQ" value="${esc(PLQ)}" placeholder="Modelo, tipo de repuesto…" autocomplete="off"></div><div><label for="plC">Lista</label><select id="plC"><option value="">Todas</option>${cats.map(c=>`<option ${c==PLC?'selected':''}>${esc(c)}</option>`).join('')}</select></div>${ad?`<div><label for="plM">Tu margen sobre el costo (%)</label><input id="plM" inputmode="numeric" value="${provMg()}"></div>`:''}</div>
  <div id="plL" style="margin-top:12px"></div><p class="mu" style="margin-top:10px">El precio al cliente es el costo de ${esc(provNom())} + tu margen, redondeado para arriba a $500. La lista se actualiza sola todos los días a las 7.</p>`);plDraw()}
 function plDraw(){const E=$('#plL');if(!E)return;const ad=me().rol=='Administrador';let L=PLQ.trim()?provBuscar(PLQ,400):PROV.slice();if(PLC)L=L.filter(x=>x.cat==PLC);const n=L.length;L=L.slice(0,80);window._provR=L;
