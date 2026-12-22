@@ -692,6 +692,7 @@ body:has(#mb.on) #tabbar{display:none}
 .ayres{display:grid;gap:8px}.ayri{display:flex;gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}.ayri p{margin:2px 0 4px;font-size:14px}.ayri a{font-size:13px;color:var(--ac);font-weight:600;text-decoration:none}
 .aysup{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
 .btn.hlp{font-weight:800}
+.aypp{display:grid;gap:10px;margin:6px 0 10px}.aypp>div{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--pn)}.aypp b{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none;font-size:13px}.aypp span{font-size:14px;line-height:1.45;color:var(--mu)}.aypp strong{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1233,7 +1234,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.1.1';
+const APP_VER='2.1.2';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1866,7 +1867,15 @@ const AYU=[
  {k:'caja',t:'Caja',i:'wallet',v:'caja',d:'Todo el dinero que entra y sale, por día y por medio de pago.',
   tips:['Cada cobro de órdenes y ventas entra solo. Los retiros y gastos los cargás vos.','Al terminar el día tocá «Cierre de caja del día»: contás el efectivo y te muestra si sobra o falta.','«Resumen del día» te arma el mensaje con lo vendido y cobrado para mandar por WhatsApp.'],
   faq:[['¿Por qué no me coincide la caja?','Revisá los movimientos del día: cada uno dice de qué orden o venta viene. Si un cobro se cargó dos veces, anulalo desde ahí.'],['¿Cómo mando el resumen del día?','En Caja tocá «Resumen del día» y mandalo por WhatsApp.']]},
- {k:'facturas',t:'Facturas',i:'receipt-text',d:'Factura electrónica de ARCA (A, B y C) con CAE y QR, desde la orden o la venta.',
+ {k:'facturas',t:'Factura electrónica ARCA',i:'receipt-text',go:['#config','arca','Abrir Configuración → Factura electrónica'],d:'Factura electrónica de ARCA (A, B y C) con CAE y QR, desde la orden o la venta.',
+  pasos:[['Tené a mano tu clave fiscal','Necesitás clave fiscal nivel 3 en arca.gob.ar. El menú «Facturas» y el botón «Facturar» aparecen recién cuando terminás estos pasos.'],
+   ['Datos fiscales','En Configuración → Factura electrónica cargá CUIT, razón social (igual que en ARCA), si sos Monotributista (Factura C) o Responsable Inscripto (A y B), punto de venta, Ingresos Brutos, inicio de actividades y domicilio. Elegí «Modo prueba» para empezar y tocá «Guardar datos fiscales».'],
+   ['Creá el punto de venta en ARCA','En ARCA entrá a «Administración de puntos de venta y domicilios» y creá uno nuevo del tipo «RECE / Web Services». Ese número es el que va en «Punto de venta».'],
+   ['Certificado','Tocá «Generar pedido de certificado» (se descarga un archivo .csr). En Modo prueba, pegá el pedido en «WSASS – Autogestión Certificados Homologación» y copiá el certificado que te da. En Producción, entrá a «Administración de Certificados Digitales», tocá «Agregar alias», poné systemgestion, subí el .csr y descargá el certificado .crt. Cargalo en el sistema y tocá «Guardar certificado».'],
+   ['Autorizá la facturación','En Modo prueba: en WSASS, «Crear autorización a servicio», elegí el certificado systemgestion y el servicio «wsfe – Facturación Electrónica». En Producción: «Administrador de Relaciones de Clave Fiscal» → «Nueva Relación» → ARCA → WebServices → «Facturación Electrónica», y como representante elegí systemgestion.'],
+   ['Probá la conexión','Tocá «Probar conexión con ARCA». Si da OK, hacé una factura de prueba desde una venta: sale con la marca de prueba y no tiene validez fiscal.'],
+   ['Pasá a Producción','Cuando todo anda, cambiá a «Producción» y repetí el certificado y la autorización en ARCA producción. Desde ahí las facturas son reales.']],
+
   tips:['Primero configurala en Configuración → Factura electrónica. Cuando el certificado está cargado, aparece este menú.','En una venta o en el comprobante de una orden tocá «Facturar»: elegís el cliente y el sistema pide el CAE a ARCA.','Podés hacer notas de crédito y descargar el resumen para tu contador.'],
   faq:[['¿Qué necesito para facturar?','Tu CUIT con clave fiscal nivel 3, un punto de venta «Web Services» creado en ARCA y el certificado que generás desde el sistema. Los pasos están explicados en Configuración → Factura electrónica.'],['¿Puedo probar sin hacer facturas reales?','Sí. Empezá en «Modo prueba (homologación)»: las facturas salen con la marca de prueba y no tienen validez fiscal. Cuando todo anda, pasás a Producción.'],['¿Sirve para monotributistas?','Sí. Si sos monotributista emitís Factura C; si sos Responsable Inscripto, A y B.']]},
  {k:'gastos',t:'Gastos',i:'receipt',d:'Alquiler, luz, sueldos y todo lo que sale del negocio.',tips:['Cargá los gastos para que las estadísticas muestren tu ganancia real.'],faq:[]},
@@ -1891,10 +1900,12 @@ const ayuDe=v=>AYU.find(a=>a.k==v)||AYU[0];
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:''};
 const supWa=t=>SOPORTE_TEL?wa(SOPORTE_TEL,t||'Hola! Necesito ayuda con System Gestión.'):'';
 function vidBtn(k,cls){const u=VID[k];return u?`<a class="btn ${cls||''}" href="${esc(u)}" target="_blank" rel="noopener">${ic('play-circle','▶')} Ver video</a>`:''}
-function ayudaCtx(){const a=ayuDe(view);
+function ayPasos(a){return a.pasos?`<div class="sec">Paso a paso</div><div class="aypp">${a.pasos.map(([t,d],i)=>`<div><b>${i+1}</b><span><strong>${esc(t)}</strong>${esc(d)}</span></div>`).join('')}</div>`:''}
+function ayGo(a){return a.go?`<a class="btn s p" href="${a.go[0]}" data-act="cfgT" data-t="${a.go[1]}">${esc(a.go[2])}</a>`:`<a class="btn s" href="#${a.k}">Ir a ${esc(a.t)}</a>`}
+function ayudaCtx(){const a=ayuDe(view=='config'&&cfgT=='arca'?'facturas':view);
  modal(`<div class="mh"><h2 style="margin:0;display:flex;gap:10px;align-items:center"><span class="ayi">${ic(a.i,'?')}</span>${esc(a.t)}</h2><button class="btn" data-act="close">Cerrar</button></div>
  <p class="mu" style="margin-top:-4px">${esc(a.d)}</p>
- <ol class="ayt">${a.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+ <ol class="ayt">${a.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${ayPasos(a)}
  ${a.faq.length?`<div class="sec">Preguntas frecuentes</div><div class="ayf">${a.faq.slice(0,4).map(([q,r])=>`<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</div>`:''}
  <div class="row" style="margin-top:16px;flex-wrap:wrap">${a.v?vidBtn(a.v,'p'):''}<a class="btn" href="#ayuda" data-act="close">${ic('life-buoy','')} Centro de ayuda</a>${SOPORTE_TEL?`<a class="btn wa" target="_blank" rel="noopener" href="${supWa('Hola! Tengo una consulta sobre '+a.t+' en System Gestión.')}">Escribir a soporte</a>`:''}</div>`,1);icons()}
 let AYQ='';
@@ -1908,12 +1919,12 @@ VIEWS.ayuda=()=>{const P=guiaPasos(),h=P.filter(x=>x[0]).length,ad=me().rol=='Ad
  <h2 class="ayh">${ic('play-circle','')} Videos tutoriales</h2>
  <div class="ayv">${VIDL.map(([k,t,d],i)=>{const u=VID[k],id=ytId(u);return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener"`:'div'} class="ayvc ${u?'':'pr'}"><div class="ayth" ${id?`style="background-image:url(https://i.ytimg.com/vi/${id}/mqdefault.jpg)"`:''}>${ic(u?'play':'clock',u?'▶':'…')}<small>${u?d:'Próximamente'}</small></div><b>${i+1}. ${esc(t)}</b></${u?'a':'div'}>`}).join('')}</div>
  <h2 class="ayh">${ic('book-open','')} Guía por pantalla</h2>
- <div class="ayg">${AYU.filter(a=>can(a.k)).map(a=>`<details class="ayc"><summary><span class="ayi">${ic(a.i,'')}</span><span><b>${esc(a.t)}</b><em>${esc(a.d)}</em></span></summary><ol class="ayt">${a.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${a.faq.map(([q,r])=>`<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}<div class="row" style="margin-top:10px"><a class="btn s" href="#${a.k}">Ir a ${esc(a.t)}</a>${a.v?vidBtn(a.v,'s'):''}</div></details>`).join('')}</div>
+ <div class="ayg">${AYU.filter(a=>can(a.k)||(a.k=='facturas'&&CLOUD&&me().rol=='Administrador')).map(a=>`<details class="ayc"><summary><span class="ayi">${ic(a.i,'')}</span><span><b>${esc(a.t)}</b><em>${esc(a.d)}</em></span></summary><ol class="ayt">${a.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${ayPasos(a)}${a.faq.map(([q,r])=>`<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}<div class="row" style="margin-top:10px">${ayGo(a)}${a.v?vidBtn(a.v,'s'):''}</div></details>`).join('')}</div>
  ${SOPORTE_TEL?`<div class="box aysup"><div><h2 style="margin:0">¿No encontraste lo que buscabas?</h2><p class="mu" style="margin:4px 0 0">Escribinos por WhatsApp y te ayudamos.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${supWa()}">Escribir a soporte</a></div>`:''}
  </div>`};
 function ayuBuscar(){const R=$('#ayR'),M=$('#ayMain');if(!R)return;const q=AYQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!q){R.innerHTML='';M.style.display='';return}
  const n=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),w=q.split(/\s+/).filter(Boolean),hit=x=>w.every(p=>n(x).includes(p));
- const L=[];AYU.forEach(a=>{a.faq.forEach(([qq,r])=>{if(hit(qq+' '+r+' '+a.t))L.push({a,q:qq,r})});a.tips.forEach(t=>{if(hit(t+' '+a.t))L.push({a,q:'',r:t})})});
+ const L=[];AYU.forEach(a=>{a.faq.forEach(([qq,r])=>{if(hit(qq+' '+r+' '+a.t))L.push({a,q:qq,r})});a.tips.forEach(t=>{if(hit(t+' '+a.t))L.push({a,q:'',r:t})});(a.pasos||[]).forEach(([t,d],i)=>{if(hit(t+' '+d+' '+a.t+' factura arca'))L.push({a,q:'Paso '+(i+1)+': '+t,r:d})})});
  M.style.display='none';
  R.innerHTML=L.length?`<div class="mu" style="margin:6px 2px 10px">${L.length} resultado${L.length>1?'s':''}</div><div class="ayres">${L.slice(0,30).map(x=>`<div class="ayri"><span class="ayi">${ic(x.a.i,'')}</span><div>${x.q?`<b>${esc(x.q)}</b>`:''}<p>${esc(x.r)}</p><a href="#${x.a.k}">${esc(x.a.t)} →</a></div></div>`).join('')}</div>`:`<div class="box" style="text-align:center"><p>No encontramos «${esc(AYQ)}».</p>${SOPORTE_TEL?`<a class="btn wa" target="_blank" rel="noopener" href="${supWa('Hola! Tengo una duda: '+AYQ)}">Preguntar por WhatsApp</a>`:''}</div>`;icons()}
 document.addEventListener('input',e=>{if(e.target.id=='ayQ'){AYQ=e.target.value;ayuBuscar()}});
