@@ -1233,7 +1233,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.1.0';
+const APP_VER='2.1.1';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1844,8 +1844,8 @@ function provInv(k){const x=(window._provR||[])[+k];if(!x)return;if(S.inventario
 /* ---------------- Ayuda y tutoriales (v2.1.0) ---------------- */
 const SOPORTE_TEL='5493816987984';
 // Videos: completar con el link de YouTube de cada tutorial cuando estén grabados
-const VID={ordenes:'',estados:'',caja:'',presupuestos:'',ventas:'',inventario:'',turnos:'',lista:''};
-const VIDL=[['ordenes','Crear una orden de reparación','2 min'],['estados','Cambiar estados y avisar por WhatsApp','1 min'],['caja','Cobrar y cerrar la caja del día','2 min'],['presupuestos','Hacer y enviar un presupuesto','1 min'],['ventas','Vender en el mostrador','1 min'],['inventario','Cargar productos y stock','2 min'],['turnos','Turnos online para tus clientes','1 min'],['lista','Lista de precios con QR','1 min']];
+const VID={arca:'',ordenes:'',estados:'',caja:'',presupuestos:'',ventas:'',inventario:'',turnos:'',lista:''};
+const VIDL=[['arca','Configurar la factura electrónica ARCA','3 min'],['ordenes','Crear una orden de reparación','2 min'],['estados','Cambiar estados y avisar por WhatsApp','1 min'],['caja','Cobrar y cerrar la caja del día','2 min'],['presupuestos','Hacer y enviar un presupuesto','1 min'],['ventas','Vender en el mostrador','1 min'],['inventario','Cargar productos y stock','2 min'],['turnos','Turnos online para tus clientes','1 min'],['lista','Lista de precios con QR','1 min']];
 const AYU=[
  {k:'panel',t:'Inicio',i:'layout-dashboard',d:'El resumen del día: qué entra, qué hay que entregar y cómo viene el mes.',
   tips:['Las tarjetas se tocan: cada una te lleva al detalle.','«Primeros pasos» te guía para dejar el sistema listo. Lo podés volver a ver desde Ayuda.','El botón «Nueva orden» de arriba está en todas las pantallas.'],
@@ -1866,6 +1866,9 @@ const AYU=[
  {k:'caja',t:'Caja',i:'wallet',v:'caja',d:'Todo el dinero que entra y sale, por día y por medio de pago.',
   tips:['Cada cobro de órdenes y ventas entra solo. Los retiros y gastos los cargás vos.','Al terminar el día tocá «Cierre de caja del día»: contás el efectivo y te muestra si sobra o falta.','«Resumen del día» te arma el mensaje con lo vendido y cobrado para mandar por WhatsApp.'],
   faq:[['¿Por qué no me coincide la caja?','Revisá los movimientos del día: cada uno dice de qué orden o venta viene. Si un cobro se cargó dos veces, anulalo desde ahí.'],['¿Cómo mando el resumen del día?','En Caja tocá «Resumen del día» y mandalo por WhatsApp.']]},
+ {k:'facturas',t:'Facturas',i:'receipt-text',d:'Factura electrónica de ARCA (A, B y C) con CAE y QR, desde la orden o la venta.',
+  tips:['Primero configurala en Configuración → Factura electrónica. Cuando el certificado está cargado, aparece este menú.','En una venta o en el comprobante de una orden tocá «Facturar»: elegís el cliente y el sistema pide el CAE a ARCA.','Podés hacer notas de crédito y descargar el resumen para tu contador.'],
+  faq:[['¿Qué necesito para facturar?','Tu CUIT con clave fiscal nivel 3, un punto de venta «Web Services» creado en ARCA y el certificado que generás desde el sistema. Los pasos están explicados en Configuración → Factura electrónica.'],['¿Puedo probar sin hacer facturas reales?','Sí. Empezá en «Modo prueba (homologación)»: las facturas salen con la marca de prueba y no tienen validez fiscal. Cuando todo anda, pasás a Producción.'],['¿Sirve para monotributistas?','Sí. Si sos monotributista emitís Factura C; si sos Responsable Inscripto, A y B.']]},
  {k:'gastos',t:'Gastos',i:'receipt',d:'Alquiler, luz, sueldos y todo lo que sale del negocio.',tips:['Cargá los gastos para que las estadísticas muestren tu ganancia real.'],faq:[]},
  {k:'estadisticas',t:'Estadísticas',i:'bar-chart-3',d:'Cómo viene el negocio: ingresos, ganancia y rendimiento de cada técnico.',
   tips:['Elegí el período arriba.','«Reporte del mes» te arma un resumen listo para guardar en PDF.'],faq:[['¿Cómo se calcula la ganancia?','Ingresos menos gastos y menos el costo de repuestos y productos vendidos.']]},
@@ -1881,7 +1884,7 @@ const AYU=[
   tips:['«Ajustar precios» sube todo un porcentaje de una vez.','«Lista pública» publica tus precios con un link y un QR para la vidriera.','Asociá un repuesto a un servicio para ver la ganancia real.'],faq:[['¿La lista pública se actualiza sola?','Sí. Cuando cambiás un precio en el catálogo, el link ya muestra el nuevo.']]},
  {k:'proveedores',t:'Proveedores',i:'truck',d:'Tus proveedores y técnicos externos.',tips:['Guardá el WhatsApp de cada uno para pedir repuestos en un toque.'],faq:[]},
  {k:'config',t:'Configuración',i:'settings',d:'Datos del negocio, diseño de impresiones, usuarios, mensajes y más.',
-  tips:['Cargá el logo y los colores: salen en los comprobantes y en lo que ve el cliente.','En «Usuarios» creás un código de invitación para cada técnico o empleado, con sus permisos.','En «Mensajes» editás los textos de WhatsApp y conectás Mercado Pago.'],
+  tips:['Cargá el logo y los colores: salen en los comprobantes y en lo que ve el cliente.','En «Usuarios» creás un código de invitación para cada técnico o empleado, con sus permisos.','En «Mensajes» editás los textos de WhatsApp y conectás Mercado Pago.','En «Factura electrónica» configurás ARCA en 3 pasos: datos fiscales, certificado y prueba.'],
   faq:[['¿Cómo invito a un empleado?','En Configuración → Usuarios creás un código de invitación, elegís su rol y se lo pasás. Entra con su mail y ese código.'],['¿Mis datos están seguros?','Se guardan en la nube y además se hace una copia de seguridad semanal.']]}
 ];
 const ayuDe=v=>AYU.find(a=>a.k==v)||AYU[0];
