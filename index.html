@@ -47,6 +47,9 @@ h1{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 18px;letter-spacin
 section.band{padding:clamp(56px,7vw,96px) 0}h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}.sub{color:var(--mu);margin:0 0 36px;max-width:640px}
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .f{border:1px solid var(--ln);border-radius:16px;padding:22px;background:#fff}.f svg{width:28px;height:28px;color:var(--ac);margin-bottom:10px}.f h3{margin:0 0 6px;font-size:18px}.f p{margin:0;color:var(--mu);font-size:15.5px}
+.incl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.incl>div{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:22px}.incl h3{margin:0 0 12px;font-size:17px;color:var(--acd)}
+.incl ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.incl li{position:relative;padding-left:26px;font-size:15px;line-height:1.45}.incl li::before{content:"";position:absolute;left:0;top:3px;width:17px;height:17px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/11px no-repeat}
+@media(max-width:1100px){.incl{grid-template-columns:1fr 1fr}}@media(max-width:640px){.incl{grid-template-columns:1fr}}
 .alt{background:var(--bg2)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
 .st{background:#fff;border-radius:16px;padding:24px;border:1px solid var(--ln)}.st::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;margin-bottom:12px}.st h3{margin:0 0 6px}.st p{margin:0;color:var(--mu)}
@@ -70,7 +73,7 @@ footer{padding:28px 0;color:var(--mu);font-size:14px}footer .w{display:flex;flex
 <body>
 <header class="top"><div class="w">
  <a class="logo" href="#"><img src="icon-192.png" alt="" width="40" height="40" style="border-radius:22%;box-shadow:0 4px 12px rgba(8,14,40,.25)">System Gestión</a>
- <nav aria-label="Secciones"><a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
+ <nav aria-label="Secciones"><a href="#funciones">Funciones</a><a href="#todo">Qué incluye</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
  <div class="acts"><a class="btn" href="app.html">Ingresar</a><a class="btn p" href="app.html#crear">Probar gratis</a></div>
 </div></header>
 
@@ -100,7 +103,17 @@ footer{padding:28px 0;color:var(--mu);font-size:14px}footer .w{display:flex;flex
  <div class="feats" id="feats"></div>
 </div></section>
 
-<section class="band alt" id="como"><div class="w">
+<section class="band alt" id="todo"><div class="w">
+ <h2>Todo lo que incluye</h2><p class="sub">Un sistema completo para el taller, el mostrador y la administración. Sin módulos extra ni sorpresas.</p>
+ <div class="incl">
+  <div><h3>Reparaciones</h3><ul><li>Órdenes en 5 pasos con fotos, patrón de desbloqueo, estado físico y firma</li><li>Comprobante con QR para ticketera, A4 y etiquetas</li><li>Tablero por estados, prioridades y técnico asignado</li><li>Técnico externo y repuestos pedidos por orden</li><li>Garantías con reingreso y control de costos</li><li>Chat interno por orden y notas para el cliente</li></ul></div>
+  <div><h3>Tu cliente, siempre informado</h3><ul><li>Seguimiento en línea con el QR del comprobante</li><li>Aprueba presupuestos y paga con Mercado Pago</li><li>Avisos y recordatorios por WhatsApp con mensajes listos</li><li>Pedido de reseña en Google al entregar</li><li>Turnos online desde un link</li><li>Lista de precios pública con QR para Instagram y la vidriera</li></ul></div>
+  <div><h3>Ventas y dinero</h3><ul><li>Punto de venta para el mostrador</li><li>Caja diaria con cierre y resumen por WhatsApp</li><li>Gastos y cuentas corrientes de clientes</li><li>Presupuestos profesionales</li><li>Productos, stock, compras y pedidos a proveedores</li></ul></div>
+  <div><h3>Control del negocio</h3><ul><li>Estadísticas, ganancia por servicio y rendimiento de cada técnico</li><li>Reporte mensual por mail</li><li>Usuarios con permisos, notificaciones y sucursales</li><li>Tu logo y tus colores en todo lo que ve el cliente</li><li>Copia de seguridad automática</li><li>Ayuda, videos tutoriales y soporte por WhatsApp</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="como"><div class="w">
  <h2>Empezás a usarlo hoy</h2><p class="sub">No hace falta instalar programas ni contratar a nadie. Te registrás y ya podés recibir tu primer equipo.</p>
  <div class="steps">
   <div class="st"><h3>Creá tu cuenta</h3><p>Ponés el nombre de tu taller y tu WhatsApp. En un minuto tenés el sistema listo, con 15 días gratis y todas las funciones.</p></div>
@@ -109,13 +122,13 @@ footer{padding:28px 0;color:var(--mu);font-size:14px}footer .w{display:flex;flex
  </div>
 </div></section>
 
-<section class="band" id="planes"><div class="w">
+<section class="band alt" id="planes"><div class="w">
  <h2>Planes simples, en pesos</h2><p class="sub">Empezás con 15 días gratis y todas las funciones. Después elegís el plan que te sirva. Sin permanencia: lo cancelás cuando quieras.</p>
  <div class="plans" id="plans"></div>
  <p class="note">Pagás por Mercado Pago o transferencia. Pagando un año, tenés 2 meses de regalo. ¿Tenés varios locales o necesitás algo a medida? <a href="https://wa.me/5493816987984?text=Hola%2C%20quiero%20consultar%20por%20System%20Gesti%C3%B3n">Escribinos</a>.</p>
 </div></section>
 
-<section class="band alt" id="preguntas"><div class="w faq">
+<section class="band" id="preguntas"><div class="w faq">
  <h2>Preguntas frecuentes</h2>
  <details><summary>¿Tengo que instalar algo?</summary><p>No. System Gestión funciona desde el navegador: Chrome, Edge o Safari, en la PC, la notebook, la tablet o el celular. Entrás con tu email y contraseña desde cualquier lugar.</p></details>
  <details><summary>¿Qué pasa cuando terminan los 15 días de prueba?</summary><p>Elegís un plan y seguís trabajando con todos tus datos. Si no contratás, el acceso se pausa, pero tu información queda guardada por si volvés.</p></details>
@@ -123,6 +136,8 @@ footer{padding:28px 0;color:var(--mu);font-size:14px}footer .w{display:flex;flex
  <details><summary>¿Cómo ve el cliente el estado de su equipo?</summary><p>En el comprobante de ingreso va impreso un código QR. El cliente lo escanea con el celular y ve en qué etapa está la reparación, el diagnóstico, las fotos y el presupuesto, que puede aprobar o rechazar desde ahí.</p></details>
  <details><summary>¿Puedo trabajar con mis técnicos y empleados?</summary><p>Sí. Desde Configuración generás un código de invitación y se lo mandás por WhatsApp. Cada uno entra con su usuario: el técnico ve solo sus órdenes y la recepción maneja clientes, ventas y caja.</p></details>
  <details><summary>¿Sirve para imprimir comprobantes y tickets?</summary><p>Sí: orden de ingreso y recibo de entrega en hoja A4, ticket para impresoras térmicas de 58 y 80 mm, y etiquetas para pegar en el equipo.</p></details>
+ <details><summary>¿Hay ayuda o tutoriales para aprender a usarlo?</summary><p>Sí. Dentro del sistema tenés una guía de primeros pasos, un botón de ayuda en cada pantalla con consejos y preguntas frecuentes, videos cortos de cada tarea y soporte por WhatsApp con una persona real.</p></details>
+ <details><summary>¿Puedo mostrar mis precios en Instagram?</summary><p>Sí. Publicás tu lista de precios con un link para la bio de Instagram y un QR para imprimir y pegar en la vidriera. Se actualiza sola cuando cambiás un precio.</p></details>
  <details><summary>¿Emite factura electrónica?</summary><p>Por ahora no. La facturación electrónica con ARCA está en desarrollo. Mientras tanto, el sistema lleva el libro de ventas, la caja y los tickets internos.</p></details>
  <details><summary>¿Cómo pago y cómo cancelo?</summary><p>Pagás mes a mes por Mercado Pago o transferencia, sin contratos. Si un mes no renovás, simplemente se pausa el acceso.</p></details>
 </div></section>
@@ -148,7 +163,7 @@ const drawP=()=>{document.getElementById('plans').innerHTML=P.map(x=>`<div class
 // Precios vigentes, los que se configuran en el panel de administración
 fetch('https://iowqbtpqlbytoabbohnh.supabase.co/rest/v1/rpc/planes_ver',{method:'POST',headers:{apikey:'sb_publishable_KtA65R8o7yYHa4rhfMBizw_N6dCrJ05','Content-Type':'application/json'},body:'{}'})
  .then(r=>r.ok?r.json():null).then(d=>{if(!d)return;['basico','pro','taller'].forEach((k,i)=>{const x=d[k];if(x&&Number(x.precio)>0)Object.assign(P[i],{n:x.n||P[i].n,p:Number(x.precio),d:x.desc||P[i].d,i:Array.isArray(x.items)&&x.items.length?x.items:P[i].i})});drawP()}).catch(()=>{});
-const I={o:'<path d="M9 5h6M9 3h6v4H9zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/>',q:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',w:'<path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/>',c:'<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6M9 20h.01M17 20h.01"/>',b:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',p:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',s:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',g:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',f:'<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/>'};
+const I={o:'<path d="M9 5h6M9 3h6v4H9zM6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/>',q:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',w:'<path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/>',c:'<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6M9 20h.01M17 20h.01"/>',b:'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>',p:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',s:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',g:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',f:'<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/>',d:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13l2 2 4-4"/>',t:'<path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/>',m:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12ZM8 11h8M8 14h5"/>',h:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'};
 const F=[['o','Órdenes en tablero','Cada equipo es una tarjeta: la arrastrás de "Recibido" a "Listo para retirar". Ves de un vistazo qué está demorado.'],
  ['p','Recepción en 5 pasos','Marca y modelo de una lista, patrón o PIN, fallas típicas de cada equipo, estado físico, fotos y firma del cliente.'],
  ['q','Seguimiento con QR','El cliente escanea el comprobante, ve el avance y aprueba el presupuesto desde su celular, sin llamarte.'],
@@ -157,7 +172,10 @@ const F=[['o','Órdenes en tablero','Cada equipo es una tarjeta: la arrastrás d
  ['b','Caja y cuenta corriente','Ingresos y egresos automáticos, cierre de caja diario con arqueo y saldo de cada cliente que te debe.'],
  ['p','Inventario y compras','Stock con alertas, compras a proveedores que actualizan costos y aumentos de precio por porcentaje o por dólar.'],
  ['s','Garantías','Si un equipo vuelve dentro del plazo, el sistema te avisa y lo vincula a la reparación original.'],
- ['g','Estadísticas y comisiones','Ingresos, gastos y utilidad del mes, reparaciones más pedidas, productividad y comisión de cada técnico.']];
+ ['g','Estadísticas y comisiones','Ingresos, gastos y utilidad del mes, reparaciones más pedidas, productividad y comisión de cada técnico. Y un reporte mensual que te llega por mail.'],
+ ['d','Presupuestos y pago online','Presupuestos con tu logo que el cliente aprueba desde el celular, y paga la reparación con Mercado Pago. Te enterás al instante.'],
+ ['t','Turnos y lista de precios con QR','Tus clientes reservan turno solos y ven tus precios desde un link para Instagram o un QR en la vidriera.'],
+ ['m','Chat del equipo y notificaciones','Cada orden tiene un chat interno entre el técnico y el mostrador, que el cliente no ve. Y una campanita que te avisa de lo importante.']];
 document.getElementById('feats').innerHTML=F.map(([k,t,d])=>`<div class="f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg><h3>${t}</h3><p>${d}</p></div>`).join('');
 const B=[['Recibido','#d97706',[['0131','Samsung A54','Martina R.'],['0130','PlayStation 5','Diego A.']]],['En reparación','#2f6bff',[['0126','Notebook Lenovo','Carlos P.'],['0124','Moto G84','Sofía L.']]],['Esperando repuesto','#7c4dff',[['0122','iPad 9ª gen','Lucía F.']]],['Listo para retirar','#16a34a',[['0119','iPhone 13','Javier S.'],['0118','Epson L3250','Ana J.']]]];
 document.getElementById('board').innerHTML=B.map(([t,c,L])=>`<div class="col"><h4><i style="background:${c}"></i>${t}</h4>${L.map(([n,e,cl])=>`<div class="kc" style="--c:${c}"><span class="c">${n}</span><b>${cl}</b><span class="m">${e}</span></div>`).join('')}</div>`).join('');
