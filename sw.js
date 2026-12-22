@@ -1,6 +1,6 @@
 // System Gestión — funcionamiento sin conexión (la pantalla abre aunque no haya internet)
-const V='sg-v208';
-const CORE=['app.html','seguimiento.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='sg-v209';
+const CORE=['app.html','seguimiento.html','lista.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
