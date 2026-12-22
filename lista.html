@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de precios</title>
+<meta name="description" content="Precios de reparación de celulares, notebooks y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f1116);--pn:light-dark(#fff,#171a21);--pn2:light-dark(#f4f5f8,#1e222b);--ln:light-dark(#e3e6ec,#2a2f3a);--ink:light-dark(#151820,#e8ebf0);--mu:light-dark(#5b6372,#9aa3b2);--ac:#4f46e5;--ok:#0f9a64;--wa:#16a34a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:0 0 120px}
+header{background:var(--ac);color:#fff;padding:26px 20px 22px;border-radius:0 0 26px 26px}
+.br{display:flex;gap:12px;align-items:center}.br img{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#fff}.br b{font-size:17px;display:block}.br span{font-size:13.5px;opacity:.85}
+h1{font-size:30px;line-height:1.1;margin:18px 0 4px;letter-spacing:-.02em}header p{margin:0;opacity:.9;font-size:14.5px}
+.sr{position:sticky;top:0;z-index:3;background:var(--bg);padding:14px 16px 8px}
+.sr input{width:100%;height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 16px 0 44px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a93a3' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
+.sr input:focus{border-color:var(--ac)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:99px;padding:7px 15px;font:600 14px Inter,sans-serif;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat{margin:16px 16px 0}.cat h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 8px 4px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--ln);text-decoration:none;color:inherit}.it:first-child{border-top:0}
+.it .n{flex:1;font-weight:500;font-size:15.5px}.it .n small{display:block;font-size:12.5px;color:var(--mu);font-weight:500}.it .p{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.it .p small{display:block;font-size:11px;font-weight:500;color:var(--mu);line-height:1}
+.it:active{background:var(--pn2)}.it .ar{color:var(--mu);font-size:18px}
+.nota{margin:18px 20px 0;font-size:13.5px;color:var(--mu);text-align:center}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:4;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.cta div{max-width:612px;margin:0 auto;display:flex;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);font:700 16px Inter,sans-serif;color:var(--ink);text-decoration:none;flex:1}
+.btn.w{background:var(--wa);border-color:var(--wa);color:#fff}.btn svg{width:20px;height:20px}
+.empty{padding:60px 24px;text-align:center}.empty h1{font-size:24px}.mu{color:var(--mu)}
+.seg{display:block;text-align:center;margin:22px 0 0;font-size:14px;color:var(--ac);font-weight:600;text-decoration:none}
+.nr{padding:30px 16px;text-align:center;color:var(--mu)}
+#sgf{text-align:center;font-size:12px;opacity:.7;padding:18px 0;display:flex;gap:6px;justify-content:center;align-items:center}#sgf a{color:inherit}
+</style>
+</head>
+<body>
+<main id="app"><div class="empty mu">Cargando la lista de precios…</div></main>
+<script>window.SG_CLOUD={url:"https://iowqbtpqlbytoabbohnh.supabase.co",key:"sb_publishable_KtA65R8o7yYHa4rhfMBizw_N6dCrJ05"}</script>
+<script>
+{
+const C=window.SG_CLOUD,tok=(new URLSearchParams(location.search).get('l')||'').trim().toUpperCase(),A=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$ '+Math.round(+n||0).toLocaleString('es-AR');
+const fd=s=>{if(!s)return '';const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m};
+const wa=(t,x)=>'https://wa.me/'+(()=>{let d=String(t||'').replace(/\D/g,'');if(d&&!d.startsWith('54'))d='549'+d.replace(/^0/,'');return d})()+'?text='+encodeURIComponent(x||'');
+const rpc=(f,b)=>fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||('Error '+r.status));return j});
+const WA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
+const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+let D=null,G='',Q='';
+function brand(color,ico){if(color)document.documentElement.style.setProperty('--ac',color);if(ico){let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=ico}}
+function head(o){return `<header><div class="br">${o.logo||o.icono?`<img src="${esc(o.logo||o.icono)}" alt="">`:''}<div><b>${esc(o.taller)}</b><span>${esc([o.dir,o.ciudad].filter(Boolean).join(' · '))}</span></div></div><h1>Lista de precios</h1><p>Reparaciones${o.items.some(i=>i.g=='Productos')?' y productos':''}${o.act?' · actualizada el '+fd(o.act):''}</p></header>`}
+function list(){const o=D,q=Q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const L=o.items.filter(i=>(!G||i.g==G)&&(!q||(i.n+' '+i.c+' '+i.g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)));
+ if(!L.length)return `<div class="nr">No encontramos «${esc(Q)}».<br>Consultanos por WhatsApp y te pasamos el precio.</div>`;
+ const by={};L.forEach(i=>{const k=G&&!q?(i.c||'Otros'):i.g;(by[k]=by[k]||[]).push(i)});
+ const sub=G&&!q?'':'c';
+ return Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(k=>`<section class="cat"><h2>${esc(k)}</h2><div class="box">${by[k].sort((a,b)=>String(a.c).localeCompare(String(b.c))||a.n.localeCompare(b.n)).map(i=>`<a class="it" target="_blank" rel="noopener" href="${wa(o.tel,'Hola! Vi la lista de precios y quería consultar por: '+i.n+(i.g!='Productos'?' ('+i.g+')':''))}"><span class="n">${esc(i.n)}${sub&&i.c?`<small>${esc(i.c)}</small>`:''}</span><span class="p">${o.desde?'<small>desde</small>':''}${money(i.p)}</span><span class="ar">›</span></a>`).join('')}</div></section>`).join('')}
+function draw(){const o=D,gs=[...new Set(o.items.map(i=>i.g))];
+ A.innerHTML=head(o)+`<div class="sr"><input id="q" type="search" placeholder="Buscá tu arreglo: pantalla, batería, pin…" value="${esc(Q)}" aria-label="Buscar">${gs.length>1?`<div class="chips"><button class="${G?'':'on'}" data-g="">Todo</button>${gs.map(g=>`<button class="${G==g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}</div>
+ <div id="L">${list()}</div><p class="nota">${esc(o.nota||'Precios de referencia: pueden variar según el modelo. Tocá un arreglo para consultarnos.')}</p><a class="seg" href="seguimiento.html">¿Ya dejaste tu equipo? Seguí tu reparación →</a>
+ <div class="cta"><div>${o.turnos?`<a class="btn" href="${esc(o.turnos)}">${CAL} Pedir turno</a>`:''}${o.tel?`<a class="btn w" target="_blank" rel="noopener" href="${wa(o.tel,'Hola! Vi la lista de precios y quería hacer una consulta.')}">${WA} Consultar</a>`:''}</div></div>`;
+ const q=document.getElementById('q');q.oninput=()=>{Q=q.value;document.getElementById('L').innerHTML=list()};
+ A.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;const p=q.selectionStart;draw();window.scrollTo({top:0})});
+ if(!document.getElementById('sgf')){const f=document.createElement('div');f.id='sgf';f.innerHTML='<img src="icon-192.png" width="16" height="16" style="border-radius:4px" alt="">Hecho con <a href="index.html">System Gestión</a>';A.appendChild(f)}}
+async function load(){if(!tok){A.innerHTML='<div class="empty"><h1>Lista de precios</h1><p class="mu">Escaneá el código QR del local para ver los precios.</p></div>';return}
+ try{const o=await rpc('portal_ver',{p_token:tok});
+  if(!o||o.tipo!='lista'){A.innerHTML='<div class="empty"><h1>No encontramos esta lista</h1><p class="mu">Revisá que el link esté completo.</p></div>';return}
+  if(o.off){A.innerHTML=`<div class="empty"><h1>Lista no disponible</h1><p class="mu">${esc(o.taller||'El local')} no tiene la lista publicada en este momento.</p>${o.tel?`<p><a class="btn w" style="max-width:280px;margin:0 auto" href="${wa(o.tel,'Hola! Quería hacer una consulta.')}">${WA} Consultar por WhatsApp</a></p>`:''}</div>`;return}
+  D=o;o.items=o.items||[];document.title='Precios · '+o.taller;brand(o.tcolor,o.icono||o.logo);draw()}
+ catch(e){A.innerHTML='<div class="empty"><h1>No pudimos cargar la lista</h1><p class="mu">Revisá tu conexión a internet y probá de nuevo.</p><p><a class="btn" style="max-width:200px;margin:0 auto" href="">Reintentar</a></p></div>'}}
+load();
+}
+</script>
+</body>
+</html>
