@@ -1,3 +1,10 @@
+Versión 2.0.6 — Avisos, notificaciones, mesa de trabajo y reporte mensual
+- Campanita de notificaciones (presupuesto aprobado/rechazado, pago Mercado Pago, turno online, equipo listo) con aviso en pantalla.
+- Avisos y recordatorios: presupuestos sin respuesta, garantías por vencer y pedir reseña.
+- Armar pedido al proveedor: junta repuestos "a pedir" de órdenes abiertas + stock bajo en un WhatsApp; los marca como pedidos.
+- Mesa de trabajo para técnicos (celular): estado, diagnóstico, fotos y tomar equipos.
+- Reporte mensual en Estadísticas (PDF) y por mail el día 1 (tabla reportes + Reporte.gs).
+
 Versión 2.0.4 — Lista de precios del proveedor (Fenix)
 - Buscador de la lista de Fenix en el Presupuesto de las órdenes y en Presupuestos: estado de stock, costo y precio al cliente con margen.
 - "Lista de Fenix" en Productos: buscar, filtrar, cambiar el margen y pasar un repuesto a tus Productos.
