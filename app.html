@@ -798,13 +798,13 @@ const ENT={
 };
 const lbl=(e,k)=>k=='quien'?'Orden / cliente':e=='servicios'&&k=='rep'?'Repuesto incluido':k=='margen'?'Margen':k=='saldo'?'Cuenta corriente':(ENT[e].f.find(x=>x[0]==k)||[])[1]||k;
 
-const NAV=[['',[['panel','Inicio','layout-dashboard']]],['Taller',[['ordenes','Reparaciones','wrench'],['taller','Mesa de trabajo','hammer'],['clientes','Clientes','users']]],['Mostrador',[['ventas','Vender','shopping-cart'],['inventario','Productos','package'],['compras','Compras','clipboard-list']]],['Dinero',[['caja','Caja','wallet'],['gastos','Gastos','receipt'],['facturas','Facturas','receipt-text'],['estadisticas','Estadísticas','bar-chart-3']]],['Más',[['turnos','Turnos','calendar-days'],['avisos','Avisos','bell-ring'],['presupuestos','Presupuestos','file-text'],['seguimiento','Portal del cliente','qr-code'],['servicios','Catálogo de servicios','list-checks'],['proveedores','Proveedores','truck'],['config','Configuración','settings']]]];
+const NAV=[['',[['panel','Inicio','layout-dashboard']]],['Taller',[['ordenes','Reparaciones','wrench'],['clientes','Clientes','users']]],['Mostrador',[['ventas','Vender','shopping-cart'],['inventario','Productos','package'],['compras','Compras','clipboard-list']]],['Dinero',[['caja','Caja','wallet'],['gastos','Gastos','receipt'],['facturas','Facturas','receipt-text'],['estadisticas','Estadísticas','bar-chart-3']]],['Más',[['turnos','Turnos','calendar-days'],['avisos','Avisos','bell-ring'],['presupuestos','Presupuestos','file-text'],['seguimiento','Portal del cliente','qr-code'],['servicios','Catálogo de servicios','list-checks'],['proveedores','Proveedores','truck'],['config','Configuración','settings']]]];
 const NAVC={panel:['#818cf8','#4f46e5'],taller:['#94a3b8','#475569'],ordenes:['#fb923c','#ea580c'],turnos:['#c084fc','#7c3aed'],avisos:['#fbbf24','#d97706'],clientes:['#38bdf8','#0369a1'],ventas:['#34d399','#059669'],inventario:['#60a5fa','#2563eb'],compras:['#22d3ee','#0e7490'],caja:['#4ade80','#15803d'],gastos:['#fb7185','#e11d48'],facturas:['#94a3b8','#475569'],estadisticas:['#e879f9','#a21caf'],presupuestos:['#a78bfa','#6d28d9'],seguimiento:['#2dd4bf','#0f766e'],servicios:['#f87171','#dc2626'],proveedores:['#facc15','#ca8a04'],config:['#94a3b8','#334155']};
 const nIc=(k,i,t)=>{const c=NAVC[k]||['#94a3b8','#475569'];return `<span class="ni" style="--c1:${c[0]};--c2:${c[1]}">${ic(i,t[0])}</span>`};
 let NAVMAS=(()=>{try{return localStorage.getItem('sg_navmas')=='1'}catch(e){return false}})();
 const PERM={'Administrador':null,'Recepción':['panel','ordenes','avisos','facturas','seguimiento','turnos','presupuestos','clientes','ventas','inventario','servicios','caja'],'Técnico':['panel','ordenes','seguimiento','inventario','servicios']};
 const permDe=u=>{if(!u||u.rol=='Administrador')return null;const c=(S.negocio.perms||{})[u.id];return Array.isArray(c)?c:PERM[u.rol]};
-const canRole=v=>{if(v=='perfil'||v=='taller')return true;const P=permDe(me());return !P||v=='panel'||P.includes(v)};
+const MESA_ON=false;const canRole=v=>{if(v=='perfil')return true;if(v=='taller')return MESA_ON;const P=permDe(me());return !P||v=='panel'||P.includes(v)};
 const extra=k=>{const u=me();return !u||u.rol=='Administrador'||((S.negocio.perms||{})[u.id+':x']||[]).includes(k)||(k!='todas'&&u.rol=='Recepción')};
 const vtaOk=()=>me().rol!='Técnico'||extra('ventas');
 const can=v=>canRole(v)&&planOk(v);
@@ -1187,7 +1187,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.0.6';
+const APP_VER='2.0.7';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -2140,7 +2140,7 @@ async function enter(user,extra){UID=user.id;showLoading('Conectando con tu tall
   S=N;OFF=false;S.usuarios=(us.data||[]).map(x=>Object.assign({},x,{comision:num(x.comision)}));S.user=UID;mig();
   if(!count){S.negocio.nombre=TALLER.nombre||md.taller||S.negocio.nombre;if(md.tel)S.negocio.tel=md.tel;nuevo=true}
   if(!S.negocio.portal||/Estado\/\?o=$/.test(S.negocio.portal)||(/^https:\/\/systeminformatica\.github\.io\/gestion\/seguimiento\.html\?o=$/.test(S.negocio.portal)&&!/github\.io$/.test(location.hostname)&&location.protocol=='https:'))S.negocio.portal=BASE+'seguimiento.html?o=';
-  $('#auth').style.display='none';$('.app').style.display='';meBox();if(me().rol=='Técnico'&&innerWidth<900&&(!location.hash||location.hash=='#panel'))location.hash='taller';render();subscribe();setInterval(poll,60000);setTimeout(poll,1500);
+  $('#auth').style.display='none';$('.app').style.display='';meBox();render();subscribe();setInterval(poll,60000);setTimeout(poll,1500);
   SNAP['cfg/main']=SNAP['cfg/main']?JSON.stringify(cfgObj()):SNAP['cfg/main'];if(!count)save();else saveCache();audit('Ingresó al sistema',navigator.userAgent.match(/(Android|iPhone|iPad|Windows|Mac|Linux)/)?.[0]||'');
   try{const r=await sb.rpc('es_superadmin');SUPER=!!r.data}catch(e){}await cargarSistema();provLoad();setTimeout(repSubir,4000);await mpEstado();await arcaEstado();setTimeout(iconoLazy,3000);setTimeout(aplicarPagosOrden,2500);if(SUPER)render();
   if(!SUPER&&!planInfo().activo){blockPlan();susVuelta();return pagoVuelta()}
