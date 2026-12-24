@@ -848,7 +848,7 @@ const mes=d=>d&&d.slice(0,7)==hoy().slice(0,7);
 /* ---------------- Módulos simples ---------------- */
 const TEC=()=>['',...S.usuarios.filter(u=>u.rol!='Recepción').map(t=>t.nombre)];
 const ENT={
- clientes:{t:'Clientes',one:'cliente',f:[['nombre','Nombre y apellido','text',1],['ref','Referencia (barrio, trabajo, de quién es familiar)'],['doc','DNI / CUIT'],['tel','WhatsApp','tel'],['email','Email'],['dir','Dirección']],cols:['nombre','doc','tel','saldo'],wa:1},
+ clientes:{t:'Clientes',one:'cliente',sort:(a,b)=>String(a.nombre||'').trim().localeCompare(String(b.nombre||'').trim(),'es',{sensitivity:'base'}),f:[['nombre','Nombre y apellido','text',1],['ref','Referencia (barrio, trabajo, de quién es familiar)'],['doc','DNI / CUIT'],['tel','WhatsApp','tel'],['email','Email'],['dir','Dirección']],cols:['nombre','doc','tel','saldo'],wa:1},
  turnos:{t:'Turnos',one:'turno',f:[['fecha','Fecha','date',1],['hora','Hora','time',1],['cliente','Cliente','text',1],['tel','WhatsApp','tel'],['equipo','Equipo'],['falla','Motivo'],['tecnico','Técnico','select',0,TEC]],cols:['fecha','hora','cliente','equipo','falla','tecnico'],wa:1,sort:(a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)},
  presupuestos:{t:'Presupuestos',one:'presupuesto',f:[['fecha','Fecha','date',1],['cliente','Cliente','text',1],['tel','WhatsApp','tel'],['detalle','Detalle','area',1],['monto','Monto','money',1],['estado','Estado','select',0,()=>['Pendiente','Aprobado','Rechazado']]],cols:['fecha','cliente','detalle','monto','estado'],wa:1},
  caja:{t:'Caja',one:'movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',1,()=>['Ingreso','Egreso']],['concepto','Concepto','text',1],['medio','Medio de pago','select',0,()=>['Efectivo','Transferencia','Mercado Pago','Tarjeta']],['monto','Monto','money',1]],cols:['fecha','tipo','quien','concepto','medio','monto']},
@@ -1253,7 +1253,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.1.6';
+const APP_VER='2.1.7';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
