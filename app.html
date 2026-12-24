@@ -1253,7 +1253,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.1.5';
+const APP_VER='2.1.6';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1586,7 +1586,7 @@ function summary(e){const sm=(L,f=x=>x.monto)=>L.reduce((a,x)=>a+num(f(x)),0);
  if(e=='inventario'){const v=sm(S.inventario,i=>num(i.costo)*Math.max(0,num(i.stock))),vv=sm(S.inventario,i=>num(i.precio)*Math.max(0,num(i.stock))),b=S.inventario.filter(i=>num(i.stock)<=num(i.min)).length,ad=me().rol=='Administrador';
   return `<div class="cards"><div class="card"><div class="n">${S.inventario.length}</div><div class="l">Artículos</div></div>${ad?`<div class="card"><div class="n">${money(v)}</div><div class="l">Stock valuado al costo</div></div><div class="card"><div class="n">${money(vv)}</div><div class="l">Stock valuado a precio de venta</div></div>`:''}<div class="card"><div class="n" style="color:${b?'var(--al)':'inherit'}">${b}</div><div class="l">Con stock bajo</div></div></div>
   <div class="row" style="margin-bottom:14px">${ad?`<button class="btn" data-act="precios">${ic('trending-up','%')} Actualizar precios</button>`:''}<button class="btn" data-act="pedStock">${ic('send','→')} Armar pedido al proveedor${(n=>n?` <b class="avn">${n}</b>`:'')(S.ordenes.filter(o=>!CERR.includes(o.estado)&&!PED_EST.includes(o.estado)).reduce((a,o)=>a+(o.items||[]).filter(i=>i.prov&&!i.ped).length,0))}</button>${PROV_ON?`<button class="btn p" data-act="provLista">${ic('truck','')} Lista de ${esc(provNom())}</button>`:''}${ad?'<a class="btn" href="#compras">Cargar una compra</a>':''}</div>`}
- if(e=='clientes'){const deu=S.clientes.map(c=>ccSaldo(c.id)).filter(s=>s>0);return `<div class="cards"><div class="card"><div class="n">${S.clientes.length}</div><div class="l">Clientes</div></div><div class="card"><div class="n" style="color:${deu.length?'var(--al)':'inherit'}">${money(deu.reduce((a,b)=>a+b,0))}</div><div class="l">Deuda en cuentas corrientes (${deu.length} clientes)</div></div></div>`}
+ if(e=='clientes'){const deu=S.clientes.map(c=>deudaCli(c)).filter(s=>s>0.5);return `<div class="cards"><div class="card"><div class="n">${S.clientes.length}</div><div class="l">Clientes</div></div><div class="card"><div class="n" style="color:${deu.length?'var(--al)':'inherit'}">${money(deu.reduce((a,b)=>a+b,0))}</div><div class="l">Te deben (${deu.length} ${deu.length==1?'cliente':'clientes'}: cuenta corriente y órdenes)</div></div></div>`}
  return ''}
 
 function cajaQuien(c){const cc=String(c.concepto||'');let o=c.ref&&S.ordenes.find(x=>x.id==c.ref);if(!o){const m=/orden (\d{3,})/i.exec(cc);if(m)o=S.ordenes.find(x=>x.cod==m[1])}
