@@ -652,7 +652,7 @@ img.vf-logo{border-radius:4mm}
 .repb{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;background:#fff;max-height:62vh;overflow:auto}
 
 
-#acBox{position:fixed;z-index:9999;display:none;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 14px 34px rgb(0 0 0/.18);max-height:320px;overflow-y:auto;padding:4px}
+#acBox{position:fixed;z-index:9999;display:none;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 14px 34px rgb(0 0 0/.18);max-height:min(340px,45vh);overflow-y:auto;overscroll-behavior:contain;padding:4px}.acm{padding:8px 12px;font-size:12.5px;color:var(--mu);text-align:center}
 .aco{padding:8px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}.aco b{font-weight:600;font-size:14.5px}.aco span{color:var(--mu);font-size:13px;white-space:nowrap}.aco:hover,.aco.on{background:color-mix(in srgb,var(--ac) 10%,transparent)}
 .ocn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--al);color:#fff;font-size:11.5px;font-weight:700;padding:0 6px;margin-left:4px}.ocn.z{background:var(--ok)}
 .ocg{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--pn)}.ocgh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:0 0 6px 4px}
@@ -1263,7 +1263,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.1.9';
+const APP_VER='2.1.10';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1880,10 +1880,10 @@ function provInv(k){const x=(window._provR||[])[+k];if(!x)return;if(S.inventario
  const pick=i=>{const o=opts[i];if(!o||!inp)return;inp.value=o.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));hide()};
  const show=()=>{const dl=document.getElementById(inp.dataset.list);if(!dl)return hide();const q=nz(inp.value).trim(),w=q.split(/\s+/).filter(Boolean);
   const all=[...dl.options].map(o=>({v:o.value,t:o.textContent&&o.textContent!=o.value?o.textContent:''}));
-  opts=all.filter(o=>!w.length||w.every(p=>nz(o.v+' '+o.t).includes(p)));if(q&&opts.length==1&&nz(opts[0].v)==q)return hide();opts=opts.slice(0,8);
+  opts=all.filter(o=>!w.length||w.every(p=>nz(o.v+' '+o.t).includes(p)));if(q&&opts.length==1&&nz(opts[0].v)==q)return hide();const tot=opts.length;opts=opts.slice(0,80);
   if(!opts.length)return hide();mk();sel=-1;
-  box.innerHTML=opts.map((o,i)=>`<div class="aco" data-i="${i}"><b>${esc(o.v)}</b>${o.t?`<span>${esc(o.t)}</span>`:''}</div>`).join('');
-  const r=inp.getBoundingClientRect(),below=innerHeight-r.bottom,h=Math.min(320,opts.length*48+8);box.style.cssText=`display:block;left:${r.left}px;width:${r.width}px;`+(below<h+10&&r.top>below?`bottom:${innerHeight-r.top+4}px;top:auto`:`top:${r.bottom+4}px;bottom:auto`)};
+  box.innerHTML=opts.map((o,i)=>`<div class="aco" data-i="${i}"><b>${esc(o.v)}</b>${o.t?`<span>${esc(o.t)}</span>`:''}</div>`).join('');if(tot>opts.length)box.insertAdjacentHTML('beforeend',`<div class="acm">Hay ${tot-opts.length} más: escribí para filtrar</div>`);
+  const r=inp.getBoundingClientRect(),below=innerHeight-r.bottom,h=Math.min(340,opts.length*40+8);box.style.cssText=`display:block;left:${r.left}px;width:${r.width}px;`+(below<h+10&&r.top>below?`bottom:${innerHeight-r.top+4}px;top:auto`:`top:${r.bottom+4}px;bottom:auto`)};
  const mark=()=>{[...box.children].forEach((c,i)=>c.classList.toggle('on',i==sel));const c=box.children[sel];if(c)c.scrollIntoView({block:'nearest'})};
  document.addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof HTMLInputElement))return;if(t.hasAttribute('list')){t.dataset.list=t.getAttribute('list');t.removeAttribute('list')}if(t.dataset.list){inp=t;if(t.value.trim())show()}});
  document.addEventListener('click',e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.dataset.list){inp=t;show()}});
@@ -1892,7 +1892,7 @@ function provInv(k){const x=(window._provR||[])[+k];if(!x)return;if(S.inventario
  document.addEventListener('keydown',e=>{if(e.target!==inp||!box||box.style.display=='none')return;
   if(e.key=='ArrowDown'){e.preventDefault();sel=Math.min(opts.length-1,sel+1);mark()}else if(e.key=='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);mark()}
   else if(e.key=='Enter'&&sel>=0){e.preventDefault();e.stopPropagation();pick(sel)}else if(e.key=='Escape'){e.stopPropagation();hide()}},true);
- addEventListener('scroll',e=>{if(box&&box.style.display!='none'&&!box.contains(e.target))hide()},true);addEventListener('resize',hide)})();
+ addEventListener('scroll',e=>{if(box&&box.style.display!='none'&&e.target!==box&&!box.contains(e.target))hide()},true);addEventListener('resize',hide)})();
 
 
 /* ---------------- Celular: barra fija con el total de la venta (v2.1.8) ---------------- */
