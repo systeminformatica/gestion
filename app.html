@@ -871,13 +871,13 @@ const mes=d=>d&&d.slice(0,7)==hoy().slice(0,7);
 /* ---------------- Módulos simples ---------------- */
 const TEC=()=>['',...S.usuarios.filter(u=>u.rol!='Recepción').map(t=>t.nombre)];
 const ENT={
- clientes:{t:'Clientes',one:'cliente',sort:(a,b)=>String(a.nombre||'').trim().localeCompare(String(b.nombre||'').trim(),'es',{sensitivity:'base'}),f:[['nombre','Nombre y apellido','text',1],['ref','Referencia (barrio, trabajo, de quién es familiar)'],['doc','DNI / CUIT'],['tel','WhatsApp','tel'],['email','Email'],['dir','Dirección']],cols:['nombre','doc','tel','saldo'],wa:1},
+ clientes:{t:'Clientes',one:'cliente',sort:(a,b)=>String(a.nombre||'').trim().localeCompare(String(b.nombre||'').trim(),'es',{sensitivity:'base'}),f:[['nombre','Nombre y apellido','text',1],['ref','Referencia (barrio, trabajo, de quién es familiar)'],['doc','DNI / CUIT'],['condIva','Condición frente al IVA','select',0,()=>[['CF','Consumidor final'],['RI','Responsable inscripto'],['MT','Monotributista'],['EX','Exento']]],['razon','Razón social (si factura a nombre de una empresa)'],['tel','WhatsApp','tel'],['email','Email'],['dir','Dirección']],cols:['nombre','doc','tel','saldo'],wa:1},
  turnos:{t:'Turnos',one:'turno',f:[['fecha','Fecha','date',1],['hora','Hora','time',1],['cliente','Cliente','text',1],['tel','WhatsApp','tel'],['equipo','Equipo'],['falla','Motivo'],['tecnico','Técnico','select',0,TEC]],cols:['fecha','hora','cliente','equipo','falla','tecnico'],wa:1,sort:(a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)},
  presupuestos:{t:'Presupuestos',one:'presupuesto',f:[['fecha','Fecha','date',1],['cliente','Cliente','text',1],['tel','WhatsApp','tel'],['detalle','Detalle','area',1],['monto','Monto','money',1],['estado','Estado','select',0,()=>['Pendiente','Aprobado','Rechazado']]],cols:['fecha','cliente','detalle','monto','estado'],wa:1},
  caja:{t:'Caja',one:'movimiento',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',1,()=>['Ingreso','Egreso']],['concepto','Concepto','text',1],['medio','Medio de pago','select',0,()=>['Efectivo','Transferencia','Mercado Pago','Tarjeta']],['monto','Monto','money',1]],cols:['fecha','tipo','quien','concepto','medio','monto']},
- inventario:{t:'Productos',one:'producto',f:[['codigo','Código / código de barras'],['tipo','Tipo','select',1,()=>['Producto','Repuesto']],['nombre','Nombre','text',1],['cat','Categoría'],['stock','Stock','num',1],['min','Stock mínimo','num'],['costo','Precio de costo','money'],['usd','Costo en dólares (opcional)','money'],['precio','Precio de venta','money']],cols:['codigo','nombre','tipo','cat','stock','costo','precio','margen']},
+ inventario:{t:'Productos',one:'producto',sort:(a,b)=>String(a.nombre||'').trim().localeCompare(String(b.nombre||'').trim(),'es',{sensitivity:'base'}),f:[['codigo','Código / código de barras'],['tipo','Tipo','select',1,()=>['Producto','Repuesto']],['nombre','Nombre','text',1],['cat','Categoría'],['stock','Stock','num',1],['min','Stock mínimo','num'],['costo','Precio de costo','money'],['usd','Costo en dólares (opcional)','money'],['precio','Precio de venta','money']],cols:['codigo','nombre','tipo','cat','stock','costo','precio','margen']},
  servicios:{t:'Catálogo de servicios',one:'servicio',f:[['nombre','Servicio','text',1],['tipo','Tipo de equipo','select',1,()=>SVT],['cat','Categoría'],['costo','Costo','money'],['precio','Precio de venta','money',1],['gar','Garantía (días)','num'],['rep','Repuesto incluido (opcional)','select',0,()=>[['','Ninguno: el repuesto se cobra aparte'],...S.inventario.slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))).map(p=>[p.id,p.nombre+' · costo '+money(p.costo)+' · stock '+num(p.stock)])]]],cols:['nombre','cat','rep','precio','gar']},
- proveedores:{t:'Proveedores',one:'proveedor',f:[['nombre','Nombre','text',1],['loc','Localidad'],['rubros','Rubros'],['tel','WhatsApp','tel'],['email','Email']],cols:['nombre','loc','rubros','tel','email'],wa:1},
+ proveedores:{t:'Proveedores',one:'proveedor',sort:(a,b)=>String(a.nombre||'').trim().localeCompare(String(b.nombre||'').trim(),'es',{sensitivity:'base'}),f:[['nombre','Nombre','text',1],['loc','Localidad'],['rubros','Rubros'],['tel','WhatsApp','tel'],['email','Email']],cols:['nombre','loc','rubros','tel','email'],wa:1},
  gastos:{t:'Gastos',one:'gasto',f:[['fecha','Fecha','date',1],['tipo','Tipo','select',1,()=>['Fijo','Variable']],['cat','Categoría'],['desc','Descripción','text',1],['monto','Monto','money',1]],cols:['fecha','tipo','cat','desc','monto']},
  usuarios:{t:'Usuarios',one:'usuario',f:[['nombre','Nombre','text',1],['email','Email'],['rol','Rol','select',1,()=>['Administrador','Recepción','Técnico']],['comision','Comisión sobre mano de obra (%)','num']],cols:['nombre','email','rol']}
 };
@@ -1276,7 +1276,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.2.4';
+const APP_VER='2.2.5';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1629,7 +1629,7 @@ function cell(e,k,x){const f=ENT[e].f.find(z=>z[0]==k)||[];const v=x[k];
  if(k=='tipo'&&e=='caja')return `<td style="color:${v=='Ingreso'?'var(--ok)':'var(--al)'};font-weight:700">${esc(v)}</td>`;
  if(e=='turnos'&&k=='cliente'&&x.online)return `<td><b>${esc(v)}</b> <span class="pill" style="background:#7c3aed">Online</span></td>`;
  if(k=='gar')return `<td>${num(v)?esc(v)+' días':'—'}</td>`;
- if(e=='clientes'&&k=='nombre')return `<td><b>${esc(v)}</b>${x.ref?`<small class="mu" style="display:block">${esc(x.ref)}</small>`:''}</td>`;
+ if(e=='clientes'&&k=='nombre')return `<td><b>${esc(v)}</b>${({RI:'Resp. inscripto',MT:'Monotributista',EX:'Exento'})[x.condIva]?` <span class="pill" style="background:${x.condIva=='RI'?'var(--ac)':'#64748b'}">${({RI:'Resp. inscripto',MT:'Monotributista',EX:'Exento'})[x.condIva]}</span>`:''}${x.razon?`<small class="mu" style="display:block">${esc(x.razon)}</small>`:''}${x.ref?`<small class="mu" style="display:block">${esc(x.ref)}</small>`:''}</td>`;
  return `<td>${k=='nombre'||k=='cliente'?'<b>'+esc(v)+'</b>':esc(v)}</td>`}
 function entTable(e){if(e=='caja'&&$('#cjL'))return cajaDraw();const E=ENT[e],q=($('#qE')?.value||'').toLowerCase(),tg=e=='usuarios'?$('#tblU'):$('#tbl');if(!tg)return;
  let L=S[e].filter(x=>!q||(Object.values(x).join(' ')+(e=='caja'?' '+Object.values(cajaQuien(x)||{}).join(' '):'')).toLowerCase().includes(q));L=E.sort?[...L].sort(E.sort):[...L].reverse();
@@ -3062,7 +3062,7 @@ async function facturar(col,id){if(!ARCA_OK){await arcaEstado();if(!ARCA_OK)retu
  ${ARCA.ambiente!='prod'?'<div class="box" style="border-color:#d97706;margin-bottom:10px"><b style="color:#d97706">Modo prueba:</b> esta factura no tiene validez fiscal.</div>':''}
  <div class="fg"><div><label for="fx_cond">Condición del cliente</label><select id="fx_cond">${Object.entries(COND_REC_TXT).map(([k,t])=>`<option value="${k}" ${k==(c.condIva||'CF')?'selected':''}>${t}</option>`).join('')}</select></div>
  ${ri?`<div><label for="fx_letra">Tipo de factura</label><select id="fx_letra"><option value="B">Factura B</option><option value="A" ${c.condIva=='RI'?'selected':''}>Factura A</option></select></div>`:`<div><label>Tipo de factura</label><div style="padding:10px 0;font-weight:800">Factura C</div></div>`}
- <div><label for="fx_nom">Nombre o razón social</label><input id="fx_nom" value="${esc(o.cliente||'Consumidor final')}"></div>
+ <div><label for="fx_nom">Nombre o razón social</label><input id="fx_nom" value="${esc(c.razon||o.cliente||'Consumidor final')}"></div>
  <div><label for="fx_doc">DNI o CUIT <span class="mu">(opcional para consumidor final)</span></label><input id="fx_doc" value="${esc(c.cuit||c.doc||'')}" inputmode="numeric"></div>
  <div><label for="fx_dom">Domicilio <span class="mu">(opcional)</span></label><input id="fx_dom" value="${esc(c.dir||'')}"></div>
  <div><label for="fx_con">Concepto</label><select id="fx_con"><option value="1" ${o.concepto==1?'selected':''}>Productos</option><option value="2" ${o.concepto==2?'selected':''}>Servicios</option><option value="3" ${o.concepto==3?'selected':''}>Productos y servicios</option></select></div></div>
@@ -3073,7 +3073,7 @@ async function fxOk(){const o=FX,b=$('[data-act=fxOk]');const rec={nombre:$('#fx
  b.disabled=true;b.textContent='Pidiendo el CAE a ARCA…';
  try{const r=await arcaCall({accion:'emitir',letra,concepto:+$('#fx_con').value,total:o.total,receptor:rec,items:o.items,origen:{col:o.col,id:o.id,cod:o.cod}});const f=r.factura;
   const i=S.facturas.findIndex(z=>z.id==f.id);if(i>=0)S.facturas[i]=f;else S.facturas.push(f);
-  o.x.factura={id:f.id,letra:f.letra,pto:f.pto,nro:f.nro};const c=S.clientes.find(z=>z.nombre==o.cliente);if(c&&rec.doc.replace(/\D/g,'').length==11){c.cuit=rec.doc;c.condIva=rec.cond}
+  o.x.factura={id:f.id,letra:f.letra,pto:f.pto,nro:f.nro};const c=S.clientes.find(z=>z.nombre==o.cliente);if(c&&rec.doc.replace(/\D/g,'').length==11){c.cuit=rec.doc;c.condIva=rec.cond;if(!c.doc)c.doc=rec.doc;if(rec.nombre!=c.nombre)c.razon=rec.nombre}
   audit('Emitió '+fNom(f),money(f.total)+' · CAE '+f.cae);save();close();render();verFactura(f.id);toast('Factura emitida · CAE '+f.cae)}
  catch(e){b.disabled=false;b.textContent='Emitir factura';modal(`<div class="mh"><h2 style="margin:0">No se pudo emitir</h2><button class="btn" data-act="close">Cerrar</button></div><p>${esc(e.message)}</p><p class="mu">No se generó ninguna factura. Corregí el dato y probá de nuevo.</p>`,1)}}
 function verFactura(id){const f=S.facturas.find(z=>z.id==id);if(!f)return toast('La factura todavía se está sincronizando');
