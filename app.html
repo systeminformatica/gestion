@@ -862,7 +862,7 @@ const tot=o=>sub(o)+imp(o);
 const saldo=o=>tot(o)-num(o.adelanto);
 const disp=o=>[o.tipo,o.marca,o.modelo].filter(Boolean).join(' ');
 const vis=o=>me().rol!='Técnico'||extra('todas')||o.tecnico==me().nombre;
-const late=o=>!CERR.includes(o.estado)&&o.prometida&&o.prometida<hoy();
+const late=o=>!CERR.includes(o.estado)&&o.estado!='Listo para retirar'&&o.prometida&&o.prometida<hoy();
 const log=(o,t,priv=true)=>{o.logs=o.logs||[];o.logs.unshift({f:fd(hoy())+' '+hora(),u:me().nombre,t,priv})};
 const portalLink=o=>(S.negocio.portal||'')+o.token;
 const mes=d=>d&&d.slice(0,7)==hoy().slice(0,7);
@@ -985,7 +985,7 @@ function prMet(R){const C=S.caja.filter(c=>c.tipo=='Ingreso'&&enR(c.fecha,R)),su
  const ing=sum(()=>1),pos=sum(c=>origenDe(c)=='ventas'),tal=sum(c=>origenDe(c)=='servicio');
  const ent=S.ordenes.filter(o=>o.estado=='Entregado'&&enR(o.entregado,R)),vts=S.ventas.filter(v=>v.estado=='OK'&&enR(v.fecha,R));
  const cst=ent.reduce((a,o)=>a+num(o.ext&&o.ext.costo)+o.items.reduce((s,i)=>s+num(i.costo)*num(i.cant||1),0),0)+vts.reduce((a,v)=>a+v.items.reduce((s,i)=>s+num(i.costo)*num(i.cant),0),0);
- const cp=ent.filter(o=>o.prometida),ok=cp.filter(o=>String(o.entregado).slice(0,10)<=o.prometida).length;
+ const cp=ent.filter(o=>o.prometida),ok=cp.filter(o=>String(listoDesde(o)||o.entregado).slice(0,10)<=o.prometida).length;
  const dur=ent.filter(o=>o.ingreso).map(o=>Math.max(0,(dd(String(o.entregado).slice(0,10))-dd(String(o.ingreso).slice(0,10)))/864e5));
  return{ing,pos,tal,otr:ing-pos-tal,gan:ing-cst,mg:ing?(ing-cst)/ing*100:0,ent:ent.length,at:cp.length?ok/cp.length*100:null,dias:dur.length?dur.reduce((a,b)=>a+b,0)/dur.length:null}}
 const pc1=v=>v.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1069,14 +1069,14 @@ function ordList(){const q=($('#qO')?.value||'').toLowerCase(),t=$('#fT')?.value
 function kcard(o){return `<div class="kc" draggable="true" data-id="${o.id}" data-act="det" style="--c:${estC(o.estado)}">
  <div class="row sb"><span class="code">${esc(o.cod)}${sucTag(o)}${chatNoLeidos(o)?`<span class="kchat" title="Mensajes nuevos en el chat">${ic('message-circle','')}${chatNoLeidos(o)}</span>`:''}</span>${o.prioridad=='Urgente'?'<span class="pill" style="background:var(--al)">Urgente</span>':''}${o.garantia?(o.garNo?'<span class="pill" style="background:#6b7280">Garantía rechazada</span>':'<span class="pill" style="background:#e8590c">Garantía</span>'):''}${o.aprob=='Rechazado'?'<span class="pill" style="background:#6b7280">Rechazado</span>':''}</div>
  <b>${esc(o.cliente)}</b><div class="mu">${esc(disp(o))}</div><div class="mu" style="margin:4px 0">${esc(o.falla).slice(0,70)}</div>
- <div class="row sb mu"><span class="${late(o)?'late':''}">${CERR.includes(o.estado)?fd(o.entregado||o.prometida):'Promesa '+fd(o.prometida)}</span><b style="color:var(--ink)">${tot(o)?money(tot(o)):''}</b></div>${tot(o)||num(o.adelanto)?`<div class="row sb" style="margin-top:5px;flex-wrap:nowrap">${pagoPill(o)}${vtaOk()&&saldo(o)>0&&o.estado!='Cancelado'?`<button class="btn s kpay" data-act="pagoReg" data-id="${o.id}" title="Registrar pago" aria-label="Registrar pago de la orden ${esc(o.cod)}">$</button>`:''}</div>`:''}
+ <div class="row sb mu"><span class="${late(o)?'late':''}">${CERR.includes(o.estado)?fd(o.entregado||o.prometida):o.estado=='Listo para retirar'?'✓ Listo desde '+fd(listoDesde(o)||hoy()):'Promesa '+fd(o.prometida)}</span><b style="color:var(--ink)">${tot(o)?money(tot(o)):''}</b></div>${tot(o)||num(o.adelanto)?`<div class="row sb" style="margin-top:5px;flex-wrap:nowrap">${pagoPill(o)}${vtaOk()&&saldo(o)>0&&o.estado!='Cancelado'?`<button class="btn s kpay" data-act="pagoReg" data-id="${o.id}" title="Registrar pago" aria-label="Registrar pago de la orden ${esc(o.cod)}">$</button>`:''}</div>`:''}
  <div class="mu">${ic('user','·')} ${esc(o.tecnico)||'Sin asignar'}</div>${o.ext&&o.ext.estado!='Devuelto'?`<div class="mu ${extLate(o)?'late':''}" style="margin-top:3px">Externo: ${esc(o.ext.nombre)} · vuelve ${fd(o.ext.regreso)}</div>`:''}${o.estado==EREP?`<div class="row sb" style="margin-top:5px;gap:6px;flex-wrap:nowrap"><span class="mu" style="font-size:12.5px">${o.esp?`Espera: <b style="color:var(--ink)">${esc(espTxt(o))}</b>${o.esp.ped?' · pedido':''}`:'¿Qué repuesto espera?'}</span><button class="btn s" data-act="espM" data-id="${o.id}" style="min-height:28px;padding:2px 8px;font-size:12px">${o.esp?'Cambiar':'Anotar'}</button></div>`:''}</div>`}
 function ordBody(){const L=ordList();const B=$('#ordB');
  if(oModo=='kanban'){const e=$('#fE')?.value||'*';const cols=S.estados.filter(s=>e=='all'||e==s.n||(!CERR.includes(s.n)&&(e=='*'||e=='late'||e=='deuda'))||(e=='deuda'&&s.n=='Entregado')||(oCerr&&CERR.includes(s.n)));
   B.innerHTML=`<label class="row" style="margin-bottom:10px;font-weight:600;color:var(--mu)"><input type="checkbox" id="oCerr" ${oCerr?'checked':''}> Mostrar entregados y cancelados</label><div class="kb">${cols.map(s=>{const C=L.filter(o=>o.estado==s.n);return `<div class="kcol${kZ(s.n,C.length)?' kz':''}" data-col="${esc(s.n)}"><div class="kh" data-act="kTog" data-k="${esc(s.n)}"><span><i class="dot" style="background:${s.c}"></i>${esc(s.n)}</span><span class="mu">${C.length}</span></div>${C.map(kcard).join('')||'<p class="mu" style="text-align:center">Sin órdenes</p>'}</div>`}).join('')}</div>`}
  else B.innerHTML=L.length?`<div class="tw"><table class="stack"><thead><tr><th>Código</th><th>Cliente</th><th>Equipo</th><th>Ingreso</th><th>Técnico</th><th>Estado</th><th class="r">Total</th><th>Acciones</th></tr></thead><tbody>${L.map(o=>`<tr>
   <td><a href="#" class="code" data-act="det" data-id="${o.id}">${esc(o.cod)}</a>${o.prioridad=='Urgente'?'<div><span class="pill" style="background:var(--al)">Urgente</span></div>':''}</td><td><b>${esc(o.cliente)}</b><div class="mu">${esc(o.tel)}</div></td><td>${esc(disp(o))}<div class="mu">${esc(o.serie)}</div></td>
-  <td style="white-space:nowrap">${fd(o.ingreso)}<div class="mu ${late(o)?'late':''}">Promesa ${fd(o.prometida)}</div></td><td>${esc(o.tecnico)||'<span class="mu">Sin asignar</span>'}</td>
+  <td style="white-space:nowrap">${fd(o.ingreso)}<div class="mu ${late(o)?'late':''}">${o.estado=='Listo para retirar'?'✓ Listo desde '+fd(listoDesde(o)||hoy()):CERR.includes(o.estado)?'':'Promesa '+fd(o.prometida)}</div></td><td>${esc(o.tecnico)||'<span class="mu">Sin asignar</span>'}</td>
   <td><select class="est" data-chg="estado" data-id="${o.id}" style="background:${estC(o.estado)}" aria-label="Estado">${S.estados.map(e=>`<option ${e.n==o.estado?'selected':''}>${esc(e.n)}</option>`).join('')}</select></td>
   <td class="r">${tot(o)?money(tot(o)):'—'}<div>${pagoPill(o)}</div></td>
   <td><div class="row"><button class="btn s" data-act="det" data-id="${o.id}">Abrir</button><button class="btn s" data-act="ticket" data-id="${o.id}">Comprobante</button><a class="btn s wa" target="_blank" rel="noopener" href="${wa(o.tel,msgEstado(o))}">WhatsApp</a>${o.estado=='Listo para retirar'?`<button class="btn s g" data-act="entregar" data-id="${o.id}">Entregar</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="tw"><div class="empty">No hay órdenes con esos filtros.</div></div>';
@@ -1275,7 +1275,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.2.1';
+const APP_VER='2.2.2';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
