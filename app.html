@@ -1276,7 +1276,7 @@ function barBox(){const n=S.negocio;return `<div class="box"><h2>Barra de arriba
 /* ---------------- Entrega y comprobantes ---------------- */
 let FOUT='';
 /* ---------------- Pagos de órdenes ---------------- */
-const APP_VER='2.2.3';
+const APP_VER='2.2.4';
 const ahoraTxt=()=>hoy()+' '+hora();
 function pagosDe(o){if(!Array.isArray(o.pagos)){const P=[],ad=num(o.adelanto);
   if(ad>0)P.push({id:uid(),f:o.ingreso||hoy(),m:ad,medio:'',u:'',nota:'Seña / adelanto'});
@@ -1895,8 +1895,8 @@ function provInv(k){const x=(window._provR||[])[+k];if(!x)return;if(S.inventario
  const hide=()=>{if(box)box.style.display='none';sel=-1};
  const pick=i=>{const o=opts[i];if(!o||!inp)return;inp.value=o.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));hide()};
  const show=()=>{const dl=document.getElementById(inp.dataset.list);if(!dl)return hide();const q=nz(inp.value).trim(),w=q.split(/\s+/).filter(Boolean);
-  const all=[...dl.options].map(o=>({v:o.value,t:o.textContent&&o.textContent!=o.value?o.textContent:''}));
-  opts=all.filter(o=>!w.length||w.every(p=>nz(o.v+' '+o.t).includes(p)));if(q&&opts.length==1&&nz(opts[0].v)==q)return hide();const tot=opts.length;opts=opts.slice(0,80);
+  const all=[...dl.options].map(o=>({v:o.value,t:o.textContent&&o.textContent!=o.value?o.textContent:''}));if(/^dlCli/.test(inp.dataset.list))all.sort((a,b)=>a.v.localeCompare(b.v,'es',{sensitivity:'base'}));
+  opts=all.filter(o=>!w.length||w.every(p=>nz(o.v+' '+o.t).includes(p)));if(q)opts.sort((a,b)=>(nz(b.v).startsWith(q))-(nz(a.v).startsWith(q)));if(q&&opts.length==1&&nz(opts[0].v)==q)return hide();const tot=opts.length;opts=opts.slice(0,80);
   if(!opts.length)return hide();mk();sel=-1;
   box.innerHTML=opts.map((o,i)=>`<div class="aco" data-i="${i}"><b>${esc(o.v)}</b>${o.t?`<span>${esc(o.t)}</span>`:''}</div>`).join('');if(tot>opts.length)box.insertAdjacentHTML('beforeend',`<div class="acm">Hay ${tot-opts.length} más: escribí para filtrar</div>`);
   const r=inp.getBoundingClientRect(),below=innerHeight-r.bottom,h=Math.min(340,opts.length*40+8);box.style.cssText=`display:block;left:${r.left}px;width:${r.width}px;`+(below<h+10&&r.top>below?`bottom:${innerHeight-r.top+4}px;top:auto`:`top:${r.bottom+4}px;bottom:auto`)};
